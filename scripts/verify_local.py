@@ -143,24 +143,28 @@ def fetch_candidates(repo: Path, source: str) -> Path | None:
     if gh:
         target = repo / "state" / "candidates"
         listed = subprocess.run(
-            [gh, "run", "list", "--workflow", "update.yml", "--limit", "1",
-             "--json", "databaseId", "--jq", ".[0].databaseId"],
+            [gh, "run", "list", "--workflow", "update.yml", "--limit", "10",
+             "--json", "databaseId,conclusion",
+             "--jq", '[.[] | select(.conclusion == "success")][0].databaseId'],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         run_id = (listed.stdout or "").strip()
         if listed.returncode == 0 and run_id:
-            if target.exists():
-                shutil.rmtree(target, ignore_errors=True)
+            tmp = repo / "state" / "candidates.tmp"
+            shutil.rmtree(tmp, ignore_errors=True)
             got = subprocess.run(
-                [gh, "run", "download", run_id, "--name", "candidates", "--dir", str(target)],
+                [gh, "run", "download", run_id, "--name", "candidates", "--dir", str(tmp)],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
-            if got.returncode == 0 and (target / "sub-plain.txt").exists():
+            if got.returncode == 0 and (tmp / "sub-plain.txt").exists():
+                shutil.rmtree(target, ignore_errors=True)
+                tmp.rename(target)
                 log(f"кандидаты из артефакта запуска {run_id}")
                 return target
+            shutil.rmtree(tmp, ignore_errors=True)
             log(f"gh run download: {(got.stderr or '').strip()[:120]}")
 
-    for fallback in ("docs/candidates", "dist", "docs"):
+    for fallback in (str(Path("state") / "candidates"), "docs", "dist"):
         path = repo / fallback
         if (path / "sub-plain.txt").exists():
             log(f"кандидаты из {fallback}")
