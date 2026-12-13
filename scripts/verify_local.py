@@ -159,8 +159,11 @@ def fetch_candidates(repo: Path, source: str) -> Path | None:
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
             if got.returncode == 0 and (tmp / "sub-plain.txt").exists():
-                shutil.rmtree(target, ignore_errors=True)
-                tmp.rename(target)
+                target.mkdir(parents=True, exist_ok=True)
+                for item in tmp.iterdir():
+                    if item.is_file():
+                        shutil.copy2(item, target / item.name)
+                shutil.rmtree(tmp, ignore_errors=True)
                 log(f"кандидаты из артефакта запуска {run_id}")
                 return target
             shutil.rmtree(tmp, ignore_errors=True)
