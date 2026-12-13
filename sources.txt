@@ -11,6 +11,10 @@
 
 tg:vekblove0
 
+# Большой публичный агрегатор: тысячи конфигов, обновляется сам.
+# В подписку попадут только те, что реально откроются из России.
+https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt
+
 # Примеры:
 # https://example.com/api/v1/client/subscribe?token=XXXX
 # file:imported.txt

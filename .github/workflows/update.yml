@@ -39,9 +39,11 @@ jobs:
         run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 8 --max-age-hours 336
 
       - name: Publish candidates for RU check
-        run: |
-          mkdir -p docs/candidates
-          cp dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/candidates/
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidates
+          path: dist/
+          retention-days: 3
 
       - name: Notify Telegram
         continue-on-error: true

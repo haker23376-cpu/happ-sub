@@ -2,14 +2,14 @@
 """
 Проверка подписки из России — на этом ПК, где реально сидит пользователь.
 
-GitHub Actions собирает кандидатов со всего Telegram и кладёт их в docs/candidates/.
-Здесь каждый конфиг проверяется настоящим подключением через xray с российской сети,
-и в docs/ (то, что видит Happ) попадают только те, что реально открываются.
+GitHub Actions собирает кандидатов из Telegram и подписок и отдаёт их артефактом.
+Здесь каждый конфиг проверяется настоящим подключением через xray с российской
+сети, и в docs/ (то, что видит Happ) попадают только реально работающие.
 
-Чтобы прогон не тянулся часами, работа идёт по кругу:
-  * уже найденные рабочие перепроверяются каждый запуск (их десятки);
-  * плюс очередная порция новых кандидатов (--new-limit, по умолчанию 80);
-  * позиция в очереди хранится в state/verify_state.json и не коммитится.
+Работа идёт по кругу, чтобы прогон не тянулся часами:
+  * найденные рабочие перепроверяются каждый запуск;
+  * плюс очередная порция новых кандидатов (--new-limit);
+  * позиция в очереди хранится в state/verify_state.json (не коммитится).
 
 Запуск:
     python scripts/verify_local.py              # проверить и запушить
@@ -22,6 +22,7 @@ import argparse
 import base64
 import hashlib
 import json
+import shutil
 import socket
 import subprocess
 import sys
@@ -37,6 +38,7 @@ import merge  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 UDP_ONLY = {"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "juicity", "anytls", "ssr"}
 STATE = "state/verify_state.json"
+LOCK = "state/verify.lock"
 
 
 def log(message: str) -> None:
@@ -80,10 +82,11 @@ def save_state(path: Path, state: dict) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def probe_all(links: list[str], xray: str, args) -> tuple[dict[str, float], int]:
-    """Проверяет ссылки: сначала TCP, потом xray. Возвращает ({ссылка: задержка}, сколько проверено)."""
+def probe_all(links: list[str], xray: str, args, retries: int | None = None) -> tuple[dict[str, float], int]:
+    """TCP-отсев, потом реальное подключение. Возвращает ({ссылка: задержка}, сколько проверено)."""
     if not links:
         return {}, 0
+    tries = args.retries if retries is None else retries
     tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
     with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
         flags = list(pool.map(lambda l: tcp_open(l, args.tcp_timeout), tcp_targets))
@@ -100,7 +103,7 @@ def probe_all(links: list[str], xray: str, args) -> tuple[dict[str, float], int]
             outbound = check_xray.parse_link(link)
             if outbound is None:
                 continue
-            futures[pool.submit(check_xray.check_one, xray, outbound, args.timeout, args.retries)] = link
+            futures[pool.submit(check_xray.check_one, xray, outbound, args.timeout, tries)] = link
         for future, link in futures.items():
             try:
                 ok, latency = future.result()
@@ -113,24 +116,51 @@ def probe_all(links: list[str], xray: str, args) -> tuple[dict[str, float], int]
     return found, checked
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Проверка подписки из России на локальном ПК.")
-    ap.add_argument("--repo", default=str(ROOT))
-    ap.add_argument("--candidates", default="docs/candidates")
-    ap.add_argument("--out", default="docs")
-    ap.add_argument("--bin", default="bin")
-    ap.add_argument("--jobs-tcp", type=int, default=40)
-    ap.add_argument("--jobs", type=int, default=6)
-    ap.add_argument("--timeout", type=float, default=8)
-    ap.add_argument("--tcp-timeout", type=float, default=3.5)
-    ap.add_argument("--retries", type=int, default=2)
-    ap.add_argument("--new-limit", type=int, default=120, help="сколько новых кандидатов брать за прогон")
-    ap.add_argument("--no-push", action="store_true")
-    ap.add_argument("--no-pull", action="store_true")
-    args = ap.parse_args()
+def find_gh() -> str | None:
+    found = shutil.which("gh")
+    if found:
+        return found
+    for candidate in (r"C:\Program Files\GitHub CLI\gh.exe", r"C:\Program Files (x86)\GitHub CLI\gh.exe"):
+        if Path(candidate).exists():
+            return candidate
+    return None
 
+
+def fetch_candidates(repo: Path, source: str) -> Path | None:
+    """Берёт список кандидатов: из папки или из артефакта последнего запуска Actions."""
+    if source != "auto":
+        path = repo / source
+        return path if (path / "sub-plain.txt").exists() else None
+
+    gh = find_gh()
+    if gh:
+        target = repo / "state" / "candidates"
+        listed = subprocess.run(
+            [gh, "run", "list", "--workflow", "update.yml", "--limit", "1",
+             "--json", "databaseId", "--jq", ".[0].databaseId"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        run_id = (listed.stdout or "").strip()
+        if listed.returncode == 0 and run_id:
+            got = subprocess.run(
+                [gh, "run", "download", run_id, "--name", "candidates", "--dir", str(target), "--clobber"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            if got.returncode == 0 and (target / "sub-plain.txt").exists():
+                log(f"кандидаты из артефакта запуска {run_id}")
+                return target
+            log(f"gh run download: {(got.stderr or '').strip()[:120]}")
+
+    for fallback in ("docs/candidates", "dist", "docs"):
+        path = repo / fallback
+        if (path / "sub-plain.txt").exists():
+            log(f"кандидаты из {fallback}")
+            return path
+    return None
+
+
+def run(args) -> int:
     repo = Path(args.repo)
-    cand = repo / args.candidates
     out = repo / args.out
     out.mkdir(parents=True, exist_ok=True)
 
@@ -139,14 +169,12 @@ def main() -> int:
         if res.returncode != 0:
             log(f"git pull: {res.stderr.strip()[:200]}")
 
-    plain_path = cand / "sub-plain.txt"
-    if not plain_path.exists():
-        plain_path = out / "sub-plain.txt"
-    if not plain_path.exists():
+    cand = fetch_candidates(repo, args.candidates)
+    if cand is None:
         log("нет списка кандидатов — сначала должен отработать GitHub Actions")
         return 2
 
-    links = [l.strip() for l in plain_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    links = [l.strip() for l in (cand / "sub-plain.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
     try:
         meta = json.loads((cand / "meta.json").read_text(encoding="utf-8"))
     except Exception:
@@ -157,9 +185,10 @@ def main() -> int:
     state_path = repo / STATE
     state = load_state(state_path)
     known: dict = state.get("known", {})
+    link_set = set(links)
 
     # 1. перепроверяем тех, кто работал в прошлый раз
-    known_links = [l for l in known if l in links]
+    known_links = [l for l in known if l in link_set]
     log(f"перепроверяю известных рабочих: {len(known_links)}")
     verified, checked = probe_all(known_links, str(xray), args)
 
@@ -169,16 +198,13 @@ def main() -> int:
         offset = int(state.get("offset", 0)) % len(fresh)
         batch = fresh[offset : offset + max(0, args.new_limit)]
         log(f"новых кандидатов: {len(fresh)}, беру {len(batch)} (с позиции {offset})")
-        found, done = probe_all(batch, str(xray), args)
+        found, done = probe_all(batch, str(xray), args, retries=max(1, args.retries - 1))
         verified.update(found)
         checked += done
         state["offset"] = (offset + len(batch)) % len(fresh)
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    state["known"] = {
-        link: {"lat": round(lat, 2), "at": now}
-        for link, lat in verified.items()
-    }
+    state["known"] = {link: {"lat": round(lat, 2), "at": now} for link, lat in verified.items()}
     save_state(state_path, state)
 
     kept = [link for link, _ in sorted(verified.items(), key=lambda kv: kv[1])]
@@ -193,6 +219,7 @@ def main() -> int:
     proxies = proxies_src.read_text(encoding="utf-8") if proxies_src.exists() else ""
     (out / "tg-proxies.txt").write_text(proxies, encoding="utf-8")
 
+    latencies = sorted(verified.values())
     meta.update({
         "output": len(kept),
         "alive": len(kept),
@@ -201,11 +228,11 @@ def main() -> int:
         "verified_at": now,
         "ru_checked": checked,
         "ru_dead": checked - len(kept),
-        "median_ms": int(sorted(verified.values())[len(verified) // 2] * 1000) if verified else None,
+        "median_ms": int(latencies[len(latencies) // 2] * 1000) if latencies else None,
         "fingerprint": hashlib.sha256((plain + "\n##\n" + proxies).encode("utf-8")).hexdigest()[:16],
     })
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"опубликовано {len(kept)} рабочих из {len(links)} кандидатов")
+    log(f"опубликовано {len(kept)} рабочих (проверено за прогон: {checked})")
 
     if args.no_push:
         return 0
@@ -221,8 +248,38 @@ def main() -> int:
             log("запушено")
             return 0
         time.sleep(5)
-    log("push не удался (проверю в следующий прогон)")
+    log("push не удался (повторю в следующий прогон)")
     return 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Проверка подписки из России на локальном ПК.")
+    ap.add_argument("--repo", default=str(ROOT))
+    ap.add_argument("--candidates", default="auto", help="auto = артефакт Actions, либо папка")
+    ap.add_argument("--out", default="docs")
+    ap.add_argument("--bin", default="bin")
+    ap.add_argument("--jobs-tcp", type=int, default=40)
+    ap.add_argument("--jobs", type=int, default=6)
+    ap.add_argument("--timeout", type=float, default=7)
+    ap.add_argument("--tcp-timeout", type=float, default=3.5)
+    ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--new-limit", type=int, default=200, help="сколько новых кандидатов брать за прогон")
+    ap.add_argument("--lock-minutes", type=int, default=18, help="не запускаться, если прошлый прогон ещё идёт")
+    ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--no-pull", action="store_true")
+    args = ap.parse_args()
+
+    repo = Path(args.repo)
+    lock = repo / LOCK
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    if lock.exists() and (time.time() - lock.stat().st_mtime) < args.lock_minutes * 60:
+        log("прошлый прогон ещё идёт — пропускаю")
+        return 0
+    lock.write_text(str(time.time()), encoding="utf-8")
+    try:
+        return run(args)
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
