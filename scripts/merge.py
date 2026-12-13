@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""
+happ-sub merger — собирает конфиги из нескольких подписок в одну.
+
+Выход совместим с Happ / v2rayN / Xray: base64-строка со списком ссылок.
+
+Зависимости: только стандартная библиотека (Python 3.10+).
+
+Пример:
+    python scripts/merge.py --sources sources.txt --out dist
+    python scripts/merge.py --sources sources.txt --out dist --check --drop-dead
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+import socket
+import sys
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) happ-sub/1.0"
+
+CONFIG_SCHEMES = (
+    "vless", "vmess", "trojan", "ss", "ssr",
+    "hysteria", "hysteria2", "hy2", "tuic",
+    "wireguard", "wg", "juicity", "anytls",
+)
+CONFIG_RE = re.compile(r"^(?:" + "|".join(CONFIG_SCHEMES) + r")://", re.IGNORECASE)
+TG_PROXY_RE = re.compile(r"(?:tg://proxy\?|t\.me/proxy\?)", re.IGNORECASE)
+
+# Протоколы поверх UDP: TCP-проверка к ним неприменима.
+UDP_ONLY = {"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "juicity", "anytls"}
+
+
+# --------------------------------------------------------------------------- #
+#  base64 / разбор подписки
+# --------------------------------------------------------------------------- #
+
+def b64decode_loose(data: str) -> bytes | None:
+    """base64 с поддержкой urlsafe-алфавита и отсутствующего padding."""
+    s = re.sub(r"\s+", "", data or "")
+    if not s:
+        return None
+    s = s.replace("-", "+").replace("_", "/")
+    s += "=" * (-len(s) % 4)
+    try:
+        return base64.b64decode(s, validate=True)
+    except Exception:
+        return None
+
+
+def decode_subscription(text: str) -> str:
+    """Если тело — base64, раскодировать; иначе вернуть как есть."""
+    body = (text or "").strip()
+    if not body:
+        return ""
+    if "://" in body:
+        return body
+    decoded = b64decode_loose(body)
+    if decoded is None:
+        return body
+    try:
+        return decoded.decode("utf-8")
+    except UnicodeDecodeError:
+        return decoded.decode("latin-1", "replace")
+
+
+def split_links(text: str) -> tuple[list[str], list[str]]:
+    """Делит текст на конфиги прокси и ссылки MTProto-прокси Telegram."""
+    configs: list[str] = []
+    proxies: list[str] = []
+    for line in text.splitlines():
+        line = line.strip().lstrip("\ufeff")
+        if not line or line.startswith("#") or line.startswith("//"):
+            continue
+        if CONFIG_RE.match(line):
+            configs.append(line)
+        elif TG_PROXY_RE.search(line):
+            proxies.append(line)
+    return configs, proxies
+
+
+# --------------------------------------------------------------------------- #
+#  загрузка источников
+# --------------------------------------------------------------------------- #
+
+def fetch(url: str, timeout: float) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read(8 * 1024 * 1024)
+    return raw.decode("utf-8", "replace")
+
+
+def read_source(src: str, timeout: float) -> str:
+    if src.startswith("file:"):
+        return Path(src[5:]).expanduser().read_text(encoding="utf-8", errors="replace")
+    if src.startswith(("http://", "https://")):
+        return fetch(src, timeout)
+    return Path(src).expanduser().read_text(encoding="utf-8", errors="replace")
+
+
+# --------------------------------------------------------------------------- #
+#  дедупликация и проверка доступности
+# --------------------------------------------------------------------------- #
+
+def config_key(link: str):
+    """Стабильный ключ конфига: протокол + сервер + порт + идентификатор."""
+    try:
+        if link.lower().startswith("vmess://"):
+            dec = b64decode_loose(link.split("://", 1)[1])
+            data = json.loads(dec) if dec else {}
+            return (
+                "vmess",
+                str(data.get("add", "")).lower(),
+                int(data.get("port", 0) or 0),
+                str(data.get("id", "")),
+            )
+        parts = urllib.parse.urlsplit(link)
+        return (
+            parts.scheme.lower(),
+            (parts.hostname or "").lower(),
+            parts.port or 0,
+            parts.username or "",
+        )
+    except Exception:
+        return ("raw", link)
+
+
+def host_port(link: str):
+    try:
+        if link.lower().startswith("vmess://"):
+            dec = b64decode_loose(link.split("://", 1)[1])
+            data = json.loads(dec) if dec else {}
+            return data.get("add"), int(data.get("port", 0) or 0)
+        parts = urllib.parse.urlsplit(link)
+        if parts.hostname and parts.port:
+            return parts.hostname, parts.port
+    except Exception:
+        pass
+    return None, None
+
+
+def probe(link: str, timeout: float) -> bool:
+    scheme = link.split("://", 1)[0].lower()
+    if scheme in UDP_ONLY:
+        return True  # TCP-проверка не имеет смысла — не отбрасываем
+    host, port = host_port(link)
+    if not host or not port:
+        return True
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+# --------------------------------------------------------------------------- #
+#  main
+# --------------------------------------------------------------------------- #
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Собирает несколько подписок в одну для Happ.")
+    ap.add_argument("--sources", default="sources.txt", help="файл со списком источников")
+    ap.add_argument("--out", default="dist", help="папка для результата")
+    ap.add_argument("--timeout", type=float, default=15, help="таймаут загрузки источника, сек")
+    ap.add_argument("--check", action="store_true", help="TCP-проверка доступности серверов")
+    ap.add_argument("--drop-dead", action="store_true", help="убрать недоступные (требует --check)")
+    ap.add_argument("--probe-timeout", type=float, default=4, help="таймаут TCP-проверки, сек")
+    ap.add_argument("--jobs", type=int, default=32, help="потоков для проверки")
+    args = ap.parse_args(argv)
+
+    src_path = Path(args.sources)
+    if not src_path.exists():
+        print(f"Нет файла источников: {src_path}", file=sys.stderr)
+        return 2
+
+    sources = []
+    for line in src_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        sources.append(line)
+
+    if not sources:
+        print("В файле источников нет ни одной строки.", file=sys.stderr)
+        return 2
+
+    all_configs: list[str] = []
+    seen_keys: set = set()
+    all_proxies: list[str] = []
+    seen_proxies: set[str] = set()
+    report: list[dict] = []
+
+    for src in sources:
+        entry = {"source": src, "ok": False, "configs": 0, "proxies": 0, "error": None}
+        try:
+            text = read_source(src, args.timeout)
+            configs, proxies = split_links(decode_subscription(text))
+            entry["ok"] = True
+            entry["configs"] = len(configs)
+            entry["proxies"] = len(proxies)
+            for link in configs:
+                key = config_key(link)
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    all_configs.append(link)
+            for proxy in proxies:
+                pkey = re.sub(r"\s+", "", proxy.lower())
+                if pkey not in seen_proxies:
+                    seen_proxies.add(pkey)
+                    all_proxies.append(proxy)
+        except Exception as exc:  # noqa: BLE001
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+        report.append(entry)
+        status = "OK  " if entry["ok"] else "FAIL"
+        tail = f" ({entry['error']})" if entry["error"] else ""
+        print(f"[{status}] {src} -> {entry['configs']} configs, {entry['proxies']} proxies{tail}")
+
+    alive = [True] * len(all_configs)
+    if args.check and all_configs:
+        print(f"[ .. ] TCP-проверка {len(all_configs)} конфигов ...")
+        with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+            alive = list(pool.map(lambda link: probe(link, args.probe_timeout), all_configs))
+        print(f"[ OK ] Живых: {sum(alive)}/{len(all_configs)}")
+
+    final = all_configs
+    if args.check and args.drop_dead:
+        final = [link for link, ok in zip(all_configs, alive) if ok]
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    plain = "\n".join(final) + ("\n" if final else "")
+    (out / "sub-plain.txt").write_text(plain, encoding="utf-8")
+    (out / "sub.txt").write_text(base64.b64encode(plain.encode("utf-8")).decode() + "\n", encoding="utf-8")
+    (out / "tg-proxies.txt").write_text(
+        "\n".join(all_proxies) + ("\n" if all_proxies else ""), encoding="utf-8"
+    )
+
+    meta = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "sources": report,
+        "total": len(all_configs),
+        "output": len(final),
+        "alive": sum(alive) if args.check else None,
+        "tg_proxies": len(all_proxies),
+    }
+    (out / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    print(f"\nГотово: {len(final)} конфигов -> {out / 'sub.txt'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

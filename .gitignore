@@ -1,0 +1,12 @@
+dist/
+build/
+__pycache__/
+*.pyc
+*.session
+*.session-journal
+.env
+imported.txt
+sources.auto.txt
+tg-proxies-imported.txt
+Thumbs.db
+desktop.ini

@@ -1,0 +1,4 @@
+vless://11111111-2222-3333-4444-555555555555@demo.example.com:443?encryption=none&security=tls&sni=demo.example.com&type=ws&path=%2Fws#Demo%20NL
+trojan://password123@trojan.example.net:8443?security=tls&sni=trojan.example.net#Demo%20DE
+vmess://eyJ2IjoiMiIsInBzIjoiRGVtbyBKUCIsImFkZCI6InZtZXNzLmV4YW1wbGUub3JnIiwicG9ydCI6IjQ0MyIsImlkIjoiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwibmV0Ijoid3MiLCJ0bHMiOiJ0bHMifQ==
+tg://proxy?server=proxy.example.com&port=443&secret=dd00000000000000000000000000000000

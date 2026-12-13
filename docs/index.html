@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Единая подписка · Happ</title>
+<meta name="description" content="Все конфиги из твоих источников — в одной ссылке для Happ.">
+<style>
+  :root{
+    --bg:#0a0d12; --card:#11161e; --line:#1e2632;
+    --text:#e6edf3; --muted:#8b98a9;
+    --accent:#7c5cff; --accent2:#22d3a6;
+    --danger:#f2555a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.16), transparent 60%),
+      radial-gradient(700px 400px at 90% 0%, rgba(34,211,166,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+    min-height:100vh;
+  }
+  main{max-width:880px;margin:0 auto;padding:44px 20px 72px}
+  header{text-align:center;margin-bottom:28px}
+  .mark{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:16px;
+    display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 12px 34px -10px rgba(124,92,255,.65);
+  }
+  h1{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.4px}
+  .lead{color:var(--muted);margin:0;font-size:15px}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;
+  }
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 14px;font-weight:600}
+  .urow{display:flex;gap:10px;align-items:stretch}
+  code.url{
+    flex:1;min-width:0;overflow:auto;white-space:nowrap;
+    background:#0b1017;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cfe3ff;
+  }
+  button{
+    cursor:pointer;border:0;border-radius:10px;padding:0 18px;font-weight:600;font-size:14px;
+    color:#08120e;background:linear-gradient(135deg,var(--accent2),#3ee0b4);
+    transition:transform .08s ease,filter .15s ease;white-space:nowrap;
+  }
+  button:hover{filter:brightness(1.08)}
+  button:active{transform:translateY(1px)}
+  button.copied{background:linear-gradient(135deg,var(--accent),#9d86ff);color:#fff}
+  .hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{display:block;font-size:24px;letter-spacing:-.5px}
+  .stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
+  tr:last-child td{border-bottom:0}
+  td.src{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9d4e2;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .ok{background:var(--accent2);box-shadow:0 0 10px rgba(34,211,166,.6)}
+  .bad{background:var(--danger);box-shadow:0 0 10px rgba(242,85,90,.5)}
+  ol.cfg{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  ol.cfg li{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:#0b1017;border:1px solid var(--line);border-radius:10px;
+    font-size:13px;min-width:0;
+  }
+  .proto{
+    font:600 10.5px/1 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;
+    padding:5px 8px;border-radius:6px;background:rgba(124,92,255,.16);color:#b9a8ff;flex:none;
+  }
+  .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .host{color:var(--muted);font:12px ui-monospace,Consolas,monospace;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .more{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px}
+  footer{color:#5f6b7a;text-align:center;font-size:12.5px;margin-top:34px;line-height:2}
+  footer a{color:#7f8b9c;white-space:nowrap}
+  .empty{color:var(--muted);font-size:13.5px}
+  @media (max-width:640px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .urow{flex-direction:column}
+    button{padding:12px}
+    h1{font-size:25px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">◆</div>
+    <h1>Единая подписка</h1>
+    <p class="lead">Все конфиги из твоих источников — в одной ссылке для Happ</p>
+  </header>
+
+  <section class="card">
+    <h2>Ссылка для Happ</h2>
+    <div class="urow">
+      <code class="url" id="subUrl">загрузка…</code>
+      <button id="copyBtn">Копировать</button>
+    </div>
+    <p class="hint">Happ → Подписки → «+» → «Добавить по ссылке» → вставить. Дальше Happ обновляет сам.</p>
+  </section>
+
+  <section class="grid" id="stats">
+    <div class="stat"><b>—</b><span>конфигов</span></div>
+    <div class="stat"><b>—</b><span>источников</span></div>
+    <div class="stat"><b>—</b><span>tg-прокси</span></div>
+    <div class="stat"><b>—</b><span>обновлено</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Источники</h2>
+    <table>
+      <thead><tr><th>Источник</th><th style="width:90px">Статус</th><th style="width:80px">Конфигов</th></tr></thead>
+      <tbody id="sourcesBody"><tr><td colspan="3" class="empty">загрузка…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Конфиги <span id="cfgCount" style="color:#5f6b7a"></span></h2>
+    <ol class="cfg" id="cfgList"><li class="empty">загрузка…</li></ol>
+    <p class="more" id="cfgMore"></p>
+  </section>
+
+  <footer>
+    Обновляется автоматически через GitHub Actions ·
+    <a href="./sub.txt">sub.txt</a> ·
+    <a href="./sub-plain.txt">sub-plain.txt</a> ·
+    <a href="./tg-proxies.txt">tg-proxies.txt</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var base = location.pathname.replace(/[^/]*$/, "");
+  var subUrl = location.origin + base + "sub.txt";
+  document.getElementById("subUrl").textContent = subUrl;
+
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function () {
+    var done = function () {
+      copyBtn.textContent = "Скопировано";
+      copyBtn.classList.add("copied");
+      setTimeout(function () {
+        copyBtn.textContent = "Копировать";
+        copyBtn.classList.remove("copied");
+      }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(subUrl).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = subUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
+    }
+  });
+
+  function b64d(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    s += "=".repeat((4 - (s.length % 4)) % 4);
+    return atob(s);
+  }
+
+  function info(link) {
+    try {
+      if (link.slice(0, 8).toLowerCase() === "vmess://") {
+        var d = JSON.parse(b64d(link.slice(8)));
+        return { p: "vmess", n: d.ps || d.add || "", h: (d.add || "") + ":" + (d.port || "") };
+      }
+      var u = new URL(link);
+      var name = u.hash ? decodeURIComponent(u.hash.slice(1)) : "";
+      return {
+        p: u.protocol.replace(":", ""),
+        n: name || u.hostname,
+        h: u.hostname + (u.port ? ":" + u.port : "")
+      };
+    } catch (e) {
+      return { p: "?", n: link.slice(0, 48), h: "" };
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function get(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    });
+  }
+
+  function renderMeta(meta) {
+    var okSources = meta.sources.filter(function (s) { return s.ok; }).length;
+    var date = new Date(meta.generated_at);
+    var when = isNaN(date) ? "—" : date.toLocaleString("ru-RU", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+    var stats = document.getElementById("stats");
+    stats.innerHTML =
+      "<div class='stat'><b>" + meta.output + "</b><span>конфигов</span></div>" +
+      "<div class='stat'><b>" + okSources + "/" + meta.sources.length + "</b><span>источников</span></div>" +
+      "<div class='stat'><b>" + meta.tg_proxies + "</b><span>tg-прокси</span></div>" +
+      "<div class='stat'><b style='font-size:16px'>" + when + "</b><span>обновлено</span></div>";
+
+    var body = document.getElementById("sourcesBody");
+    if (!meta.sources.length) {
+      body.innerHTML = "<tr><td colspan='3' class='empty'>Нет источников</td></tr>";
+      return;
+    }
+    body.innerHTML = meta.sources.map(function (s) {
+      return "<tr>" +
+        "<td class='src' title='" + esc(s.source) + "'>" + esc(s.source) + "</td>" +
+        "<td>" + (s.ok ? "<span class='dot ok'></span>ok" : "<span class='dot bad'></span>fail") + "</td>" +
+        "<td>" + s.configs + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  var LIMIT = 300;
+
+  function renderConfigs(text) {
+    var links = text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    document.getElementById("cfgCount").textContent = "· " + links.length;
+    var list = document.getElementById("cfgList");
+    if (!links.length) {
+      list.innerHTML = "<li class='empty'>Пока пусто — добавь источники в sources.txt</li>";
+      return;
+    }
+    list.innerHTML = links.slice(0, LIMIT).map(function (link) {
+      var i = info(link);
+      return "<li><span class='proto'>" + esc(i.p) + "</span>" +
+        "<span class='name' title='" + esc(link) + "'>" + esc(i.n) + "</span>" +
+        "<span class='host'>" + esc(i.h) + "</span></li>";
+    }).join("");
+    document.getElementById("cfgMore").textContent =
+      links.length > LIMIT ? "показаны первые " + LIMIT + " из " + links.length : "";
+  }
+
+  get("./meta.json").then(function (t) { renderMeta(JSON.parse(t)); }).catch(function () {});
+  get("./sub-plain.txt").then(renderConfigs).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: Update subscription
+
+on:
+  schedule:
+    # каждые 6 часов
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sources.txt"
+      - "scripts/**"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-subscription
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Merge subscriptions
+        run: python scripts/merge.py --sources sources.txt --out dist
+
+      - name: Copy to Pages folder
+        run: |
+          mkdir -p docs
+          cp dist/sub.txt dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "chore: refresh subscription"
+            git push
+          fi
