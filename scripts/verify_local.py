@@ -206,7 +206,13 @@ def run(args) -> int:
     verified, checked = probe_all(known_links, str(xray), args)
 
     # 2. добираем новую порцию из очереди
-    fresh = [l for l in links if l not in known]
+    now_ts = time.time()
+    dead: dict = state.get("dead", {})
+    dead = {
+        link: ts for link, ts in dead.items()
+        if link in link_set and now_ts - float(ts) < args.dead_hours * 3600
+    }
+    fresh = [l for l in links if l not in known and l not in dead]
     if fresh:
         offset = int(state.get("offset", 0)) % len(fresh)
         batch = fresh[offset : offset + max(0, args.new_limit)]
@@ -214,7 +220,11 @@ def run(args) -> int:
         found, done = probe_all(batch, str(xray), args, retries=max(1, args.retries - 1))
         verified.update(found)
         checked += done
+        for link in batch:
+            if link not in found:
+                dead[link] = now_ts
         state["offset"] = (offset + len(batch)) % len(fresh)
+        state["dead"] = dead
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     state["known"] = {link: {"lat": round(lat, 2), "at": now} for link, lat in verified.items()}
@@ -271,12 +281,13 @@ def main() -> int:
     ap.add_argument("--candidates", default="auto", help="auto = артефакт Actions, либо папка")
     ap.add_argument("--out", default="docs")
     ap.add_argument("--bin", default="bin")
-    ap.add_argument("--jobs-tcp", type=int, default=40)
-    ap.add_argument("--jobs", type=int, default=6)
-    ap.add_argument("--timeout", type=float, default=7)
-    ap.add_argument("--tcp-timeout", type=float, default=3.5)
+    ap.add_argument("--jobs-tcp", type=int, default=60)
+    ap.add_argument("--jobs", type=int, default=10)
+    ap.add_argument("--timeout", type=float, default=6)
+    ap.add_argument("--tcp-timeout", type=float, default=3.0)
     ap.add_argument("--retries", type=int, default=2)
-    ap.add_argument("--new-limit", type=int, default=200, help="сколько новых кандидатов брать за прогон")
+    ap.add_argument("--new-limit", type=int, default=400, help="сколько новых кандидатов брать за прогон")
+    ap.add_argument("--dead-hours", type=float, default=12, help="сколько часов не перепроверять мёртвые")
     ap.add_argument("--lock-minutes", type=int, default=18, help="не запускаться, если прошлый прогон ещё идёт")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--no-pull", action="store_true")
