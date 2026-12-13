@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T14:42:52+00:00",
+  "generated_at": "2026-12-13T15:09:10+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
@@ -14,16 +14,30 @@
       "configs": 4496,
       "proxies": 0,
       "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+      "ok": true,
+      "configs": 370,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+      "ok": true,
+      "configs": 121,
+      "proxies": 0,
+      "error": null
     }
   ],
-  "total": 4444,
-  "output": 4,
-  "alive": 4,
+  "total": 4726,
+  "output": 6,
+  "alive": 6,
   "tg_proxies": 94,
-  "fingerprint": "9a48155501430bb5",
+  "fingerprint": "ca118e18425bbdbe",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T15:05:37+00:00",
-  "ru_checked": 395,
-  "ru_dead": 391,
-  "median_ms": 5480
+  "verified_at": "2026-12-13T15:36:21+00:00",
+  "ru_checked": 404,
+  "ru_dead": 398,
+  "median_ms": 1900
 }
