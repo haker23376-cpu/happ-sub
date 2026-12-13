@@ -246,7 +246,8 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
-def probe(xray: str, outbound: dict, timeout: float) -> bool:
+def probe(xray: str, outbound: dict, timeout: float) -> tuple[bool, float]:
+    """True, если через конфиг реально открылся тестовый URL. Второе — секунды."""
     port = free_port()
     config = {
         "log": {"loglevel": "none"},
@@ -267,6 +268,7 @@ def probe(xray: str, outbound: dict, timeout: float) -> bool:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    started = time.time()
     try:
         time.sleep(0.8)
         proxy = f"http://127.0.0.1:{port}"
@@ -278,10 +280,10 @@ def probe(xray: str, outbound: dict, timeout: float) -> bool:
                 request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
                 with opener.open(request, timeout=timeout) as response:
                     if 200 <= response.status < 400:
-                        return True
+                        return True, round(time.time() - started, 2)
             except Exception:
                 continue
-        return False
+        return False, 0.0
     finally:
         process.terminate()
         try:
@@ -291,11 +293,20 @@ def probe(xray: str, outbound: dict, timeout: float) -> bool:
         Path(config_path).unlink(missing_ok=True)
 
 
+def check_one(xray: str, outbound: dict, timeout: float, retries: int) -> tuple[bool, float]:
+    for _ in range(max(1, retries)):
+        ok, latency = probe(xray, outbound, timeout)
+        if ok:
+            return True, latency
+    return False, 0.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Проверка конфигов через xray.")
     ap.add_argument("--dist", default="dist")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--timeout", type=float, default=8)
+    ap.add_argument("--retries", type=int, default=2, help="попыток на конфиг (меньше ложных отбросов)")
     ap.add_argument("--limit", type=int, default=0, help="проверить только N первых (для теста)")
     ap.add_argument("--bin", default="bin")
     args = ap.parse_args()
@@ -320,26 +331,32 @@ def main() -> int:
     print(f"Проверяю {len(targets)} конфигов через xray, потоков: {args.jobs}")
 
     results: dict[str, bool] = {}
+    latency: dict[str, float] = {}
+    unknown: list[str] = []
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = {}
         for link in targets:
             outbound = parse_link(link)
             if outbound is None:
                 results[link] = True  # нечем проверить — оставляем
+                unknown.append(link)
                 continue
-            futures[pool.submit(probe, str(xray), outbound, args.timeout)] = link
+            futures[pool.submit(check_one, str(xray), outbound, args.timeout, args.retries)] = link
         done = 0
         for future, link in futures.items():
             try:
-                results[link] = future.result()
+                ok, latency[link] = future.result()
             except Exception:
-                results[link] = True
+                ok = True
+            results[link] = ok
             done += 1
             if done % 10 == 0:
-                print(f"  {done}/{len(futures)}")
+                print(f"  {done}/{len(futures)}", flush=True)
 
     dead = {link for link, ok in results.items() if ok is False}
     kept = [link for link in links if link not in dead]
+    # быстрые сверху: рабочие по возрастанию задержки, в конце непроверяемые протоколы
+    kept.sort(key=lambda l: (0, latency.get(l, 99)) if l not in unknown else (1, 0))
     if not kept and links:
         print("Проверка отбросила всё — оставляю список без фильтра.")
         kept = links

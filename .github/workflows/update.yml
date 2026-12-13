@@ -2,8 +2,8 @@ name: Update subscription
 
 on:
   schedule:
-    # каждые 4 часа
-    - cron: "0 */4 * * *"
+    # каждый час
+    - cron: "0 * * * *"
   workflow_dispatch:
     inputs:
       force_notify:
@@ -42,15 +42,16 @@ jobs:
           key: xray-${{ runner.os }}-v25.3.6
 
       - name: Merge subscriptions
-        run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 2 --max-age-hours 48
+        run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 6 --max-age-hours 120
+
+      - name: Publish candidates for RU check
+        run: |
+          mkdir -p docs/candidates
+          cp dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/candidates/
 
       - name: Verify configs with xray
         continue-on-error: true
-        run: python scripts/check_xray.py --dist dist --jobs 8 --timeout 8
-
-      - name: Check servers from Russia
-        continue-on-error: true
-        run: python scripts/check_ru.py --dist dist --budget 600
+        run: python scripts/check_xray.py --dist dist --jobs 12 --timeout 8 --retries 2
 
       - name: Notify Telegram
         continue-on-error: true
@@ -63,7 +64,9 @@ jobs:
       - name: Copy to Pages folder
         run: |
           mkdir -p docs
-          cp dist/sub.txt dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/
+          if python scripts/publish_guard.py; then
+            cp dist/sub.txt dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/
+          fi
 
       - name: Commit changes
         run: |
