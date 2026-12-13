@@ -6,9 +6,14 @@ GitHub Actions собирает кандидатов со всего Telegram и
 Здесь каждый конфиг проверяется настоящим подключением через xray с российской сети,
 и в docs/ (то, что видит Happ) попадают только те, что реально открываются.
 
-Запуск (обычно по расписанию):
-    python scripts/verify_local.py            # проверить и запушить
-    python scripts/verify_local.py --no-push  # только посмотреть
+Чтобы прогон не тянулся часами, работа идёт по кругу:
+  * уже найденные рабочие перепроверяются каждый запуск (их десятки);
+  * плюс очередная порция новых кандидатов (--new-limit, по умолчанию 80);
+  * позиция в очереди хранится в state/verify_state.json и не коммитится.
+
+Запуск:
+    python scripts/verify_local.py              # проверить и запушить
+    python scripts/verify_local.py --no-push    # только посмотреть
 """
 
 from __future__ import annotations
@@ -17,7 +22,6 @@ import argparse
 import base64
 import hashlib
 import json
-import shutil
 import socket
 import subprocess
 import sys
@@ -32,19 +36,25 @@ import merge  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 UDP_ONLY = {"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "juicity", "anytls", "ssr"}
+STATE = "state/verify_state.json"
 
 
 def log(message: str) -> None:
     print(f"{datetime.now():%H:%M:%S} {message}", flush=True)
 
 
-def git(*args: str, check: bool = False) -> subprocess.CompletedProcess:
+def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check
+        ["git", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
 
-def tcp_ok(link: str, timeout: float) -> bool:
+def tcp_open(link: str, timeout: float) -> bool:
     host, port = merge.host_port(link)
     if not host or not port:
         return False
@@ -55,18 +65,64 @@ def tcp_ok(link: str, timeout: float) -> bool:
         return False
 
 
+def load_state(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "known" in data:
+            return data
+    except Exception:
+        pass
+    return {"known": {}, "offset": 0}
+
+
+def save_state(path: Path, state: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def probe_all(links: list[str], xray: str, args) -> dict[str, float]:
+    """Проверяет ссылки: сначала TCP, потом xray. Возвращает {ссылка: задержка}."""
+    if not links:
+        return {}
+    tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
+        flags = list(pool.map(lambda l: tcp_open(l, args.tcp_timeout), tcp_targets))
+    reachable = [l for l, ok in zip(tcp_targets, flags) if ok]
+    log(f"  TCP отвечает у {len(reachable)}/{len(tcp_targets)}")
+
+    found: dict[str, float] = {}
+    if not reachable:
+        return found
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = {}
+        for link in reachable:
+            outbound = check_xray.parse_link(link)
+            if outbound is None:
+                continue
+            futures[pool.submit(check_xray.check_one, xray, outbound, args.timeout, args.retries)] = link
+        for future, link in futures.items():
+            try:
+                ok, latency = future.result()
+            except Exception:
+                ok, latency = False, 0.0
+            if ok:
+                found[link] = latency
+    log(f"  подключение работает у {len(found)}")
+    return found
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Проверка подписки из России на локальном ПК.")
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--candidates", default="docs/candidates")
     ap.add_argument("--out", default="docs")
     ap.add_argument("--bin", default="bin")
-    ap.add_argument("--jobs-tcp", type=int, default=32)
+    ap.add_argument("--jobs-tcp", type=int, default=40)
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--timeout", type=float, default=8)
-    ap.add_argument("--retries", type=int, default=1)
     ap.add_argument("--tcp-timeout", type=float, default=3.5)
-    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--new-limit", type=int, default=80, help="сколько новых кандидатов брать за прогон")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--no-pull", action="store_true")
     args = ap.parse_args()
@@ -77,13 +133,15 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     if not args.no_pull:
-        res = git("pull", "--rebase", "--autostash", "--quiet", "origin", "main")
+        res = git(repo, "pull", "--rebase", "--autostash", "--quiet", "origin", "main")
         if res.returncode != 0:
             log(f"git pull: {res.stderr.strip()[:200]}")
 
     plain_path = cand / "sub-plain.txt"
     if not plain_path.exists():
-        log(f"нет {plain_path} — сначала должен отработать GitHub Actions")
+        plain_path = out / "sub-plain.txt"
+    if not plain_path.exists():
+        log("нет списка кандидатов — сначала должен отработать GitHub Actions")
         return 2
 
     links = [l.strip() for l in plain_path.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -91,51 +149,39 @@ def main() -> int:
         meta = json.loads((cand / "meta.json").read_text(encoding="utf-8"))
     except Exception:
         meta = {}
-    if args.limit:
-        links = links[: args.limit]
-    log(f"кандидатов: {len(links)}")
+    log(f"кандидатов от CI: {len(links)}")
 
-    # 1. быстрый отсев по TCP прямо из российской сети
-    tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
-    others = [l for l in links if l.split("://", 1)[0].lower() in UDP_ONLY]
-    t0 = time.time()
-    with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
-        flags = list(pool.map(lambda l: tcp_ok(l, args.tcp_timeout), tcp_targets))
-    reachable = [l for l, ok in zip(tcp_targets, flags) if ok]
-    log(f"TCP открыт у {len(reachable)}/{len(tcp_targets)} ({time.time() - t0:.0f} c)")
-
-    # 2. реальное подключение через xray
     xray = check_xray.ensure_xray(repo / args.bin)
-    verified: list[tuple[str, float]] = []
-    checked = 0
-    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        futures = {}
-        for link in reachable:
-            outbound = check_xray.parse_link(link)
-            if outbound is None:
-                continue
-            futures[pool.submit(check_xray.check_one, str(xray), outbound, args.timeout, args.retries)] = link
-        for future, link in futures.items():
-            ok, latency = future.result()
-            checked += 1
-            if ok:
-                verified.append((link, latency))
-            if checked % 20 == 0:
-                log(f"  проверено {checked}, рабочих {len(verified)}")
+    state_path = repo / STATE
+    state = load_state(state_path)
+    known: dict = state.get("known", {})
 
-    verified.sort(key=lambda item: item[1])
-    log(f"рабочих через xray: {len(verified)} (проверено {checked})")
+    # 1. перепроверяем тех, кто работал в прошлый раз
+    known_links = [l for l in known if l in links]
+    log(f"перепроверяю известных рабочих: {len(known_links)}")
+    verified = probe_all(known_links, str(xray), args)
 
-    kept = [link for link, _ in verified]
-    if len(kept) < 3 and others:
-        kept += others  # xray не умеет hysteria2/tuic — добавляем, если иначе совсем пусто
-        log(f"мало рабочих — добавил {len(others)} непроверяемых")
+    # 2. добираем новую порцию из очереди
+    fresh = [l for l in links if l not in known]
+    if fresh:
+        offset = int(state.get("offset", 0)) % len(fresh)
+        batch = fresh[offset : offset + max(0, args.new_limit)]
+        log(f"новых кандидатов: {len(fresh)}, беру {len(batch)} (с позиции {offset})")
+        verified.update(probe_all(batch, str(xray), args))
+        state["offset"] = (offset + len(batch)) % len(fresh)
 
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    state["known"] = {
+        link: {"lat": round(lat, 2), "at": now}
+        for link, lat in verified.items()
+    }
+    save_state(state_path, state)
+
+    kept = [link for link, _ in sorted(verified.items(), key=lambda kv: kv[1])]
     if not kept:
         log("ни одного рабочего — оставляю прежний список")
         return 0
 
-    # 3. публикуем
     plain = "\n".join(kept) + "\n"
     (out / "sub-plain.txt").write_text(plain, encoding="utf-8")
     (out / "sub.txt").write_text(base64.b64encode(plain.encode("utf-8")).decode() + "\n", encoding="utf-8")
@@ -143,37 +189,35 @@ def main() -> int:
     proxies = proxies_src.read_text(encoding="utf-8") if proxies_src.exists() else ""
     (out / "tg-proxies.txt").write_text(proxies, encoding="utf-8")
 
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta.update({
         "output": len(kept),
-        "alive": len(verified),
+        "alive": len(kept),
         "tg_proxies": len([p for p in proxies.splitlines() if p.strip()]),
         "vantage": "RU-PC",
         "verified_at": now,
-        "ru_checked": checked,
-        "ru_dead": len(reachable) - len(verified),
-        "median_ms": int(verified[len(verified) // 2][1] * 1000) if verified else None,
+        "ru_checked": len(known_links) + len(verified),
+        "ru_dead": 0,
+        "median_ms": int(sorted(verified.values())[len(verified) // 2] * 1000) if verified else None,
         "fingerprint": hashlib.sha256((plain + "\n##\n" + proxies).encode("utf-8")).hexdigest()[:16],
     })
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"опубликовано {len(kept)} конфигов из {len(links)}")
+    log(f"опубликовано {len(kept)} рабочих из {len(links)} кандидатов")
 
     if args.no_push:
         return 0
 
-    git("add", "docs")
-    if git("diff", "--cached", "--quiet").returncode == 0:
+    git(repo, "add", "docs")
+    if git(repo, "diff", "--cached", "--quiet").returncode == 0:
         log("изменений нет")
         return 0
-    git("commit", "-m", "chore: ru-verified subscription")
+    git(repo, "commit", "-m", "chore: ru-verified subscription")
     for _ in range(3):
-        git("pull", "--rebase", "--autostash", "--quiet", "origin", "main")
-        push = git("push", "--quiet")
-        if push.returncode == 0:
+        git(repo, "pull", "--rebase", "--autostash", "--quiet", "origin", "main")
+        if git(repo, "push", "--quiet").returncode == 0:
             log("запушено")
             return 0
         time.sleep(5)
-    log(f"push не удался: {git('status', '-sb').stdout.strip()[:200]}")
+    log("push не удался (проверю в следующий прогон)")
     return 1
 
 

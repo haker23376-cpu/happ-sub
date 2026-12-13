@@ -66,7 +66,6 @@ https://haker23376-cpu.github.io/happ-sub/sub.txt
 scripts/merge.py         сбор конфигов из источников (запускается в GitHub Actions)
 scripts/check_xray.py    проверка конфигов реальным подключением через xray
 scripts/verify_local.py  проверка из России на этом ПК -> docs/
-scripts/publish_guard.py не даёт CI перезаписать свежую проверку из РФ
 scripts/notify.py        отправка в Telegram
 scripts/verify.cmd       обёртка для планировщика Windows
 scripts/install_task.cmd ставит проверку в планировщик (каждые 20 минут)
@@ -78,20 +77,22 @@ docs/candidates/         сырые кандидаты от CI, их прове�
 
 Как устроено:
 
-1. GitHub Actions раз в час собирает новых кандидатов из Telegram → `docs/candidates/`.
+1. GitHub Actions раз в час собирает кандидатов из Telegram → `docs/candidates/`.
 2. Планировщик Windows раз в 20 минут запускает `verify_local.py`: он проверяет
    кандидатов с российской сети и публикует в `docs/` только работающие.
 3. Happ забирает `docs/sub.txt`.
 
-Если ПК выключен, остаётся последний проверенный список; CI подстрахует,
-когда проверка из РФ станет старше 3 часов.
+Проверка идёт по кругу: найденные рабочие перепроверяются каждый запуск, плюс
+очередные 80 новых кандидатов. Позиция очереди хранится в `state/`.
+
+Если ПК выключен, остаётся последний проверенный список.
 
 Остановить проверку: `schtasks /Delete /TN "happ-sub-verify" /F`
 
 Локальная сборка:
 
 ```bash
-python scripts/merge.py --sources sources.txt --out dist --tg-pages 6
+python scripts/merge.py --sources sources.txt --out dist --tg-pages 8
 python scripts/verify_local.py --no-push
 ```
 

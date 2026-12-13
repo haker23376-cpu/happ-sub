@@ -35,23 +35,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cache xray
-        uses: actions/cache@v4
-        with:
-          path: bin
-          key: xray-${{ runner.os }}-v25.3.6
-
       - name: Merge subscriptions
-        run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 6 --max-age-hours 120
+        run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 8 --max-age-hours 336
 
       - name: Publish candidates for RU check
         run: |
           mkdir -p docs/candidates
           cp dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/candidates/
-
-      - name: Verify configs with xray
-        continue-on-error: true
-        run: python scripts/check_xray.py --dist dist --jobs 12 --timeout 8 --retries 2
 
       - name: Notify Telegram
         continue-on-error: true
@@ -61,13 +51,6 @@ jobs:
           SUB_PUBLIC_URL: https://haker23376-cpu.github.io/happ-sub/sub.txt
         run: python scripts/notify.py --dist dist --compare docs/meta.json ${{ inputs.force_notify && '--force' || '' }}
 
-      - name: Copy to Pages folder
-        run: |
-          mkdir -p docs
-          if python scripts/publish_guard.py; then
-            cp dist/sub.txt dist/sub-plain.txt dist/tg-proxies.txt dist/meta.json docs/
-          fi
-
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
@@ -76,7 +59,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes"
           else
-            git commit -m "chore: refresh subscription"
+            git commit -m "chore: refresh candidates"
             for attempt in 1 2 3; do
               git pull --rebase --autostash origin main || true
               if git push; then break; fi

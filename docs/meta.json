@@ -10,12 +10,15 @@
     }
   ],
   "total": 80,
-  "output": 24,
-  "alive": 24,
+  "output": 2,
+  "alive": 2,
   "tg_proxies": 48,
-  "fingerprint": "4289f313a3420d21",
+  "fingerprint": "eaf43e10e8b43789",
   "xray_checked": 80,
   "xray_dead": 55,
-  "ru_checked": 20,
-  "ru_dead": 1
+  "ru_checked": 2,
+  "ru_dead": 0,
+  "vantage": "RU-PC",
+  "verified_at": "2026-12-13T14:24:10+00:00",
+  "median_ms": 2360
 }
