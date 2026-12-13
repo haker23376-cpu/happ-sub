@@ -297,9 +297,12 @@
 
   function renderMeta(meta) {
     var okSources = meta.sources.filter(function (s) { return s.ok; }).length;
+    var checks = [];
+    if (meta.xray_checked) checks.push("подключением: " + meta.xray_checked);
+    if (meta.ru_checked) checks.push("из РФ: " + meta.ru_checked);
     document.getElementById("updated").textContent =
       "обновлено " + relTime(meta.generated_at) +
-      (meta.ru_checked ? " · проверено из РФ: " + meta.ru_checked : "");
+      (checks.length ? " · проверено " + checks.join(", ") : "");
     document.getElementById("stats").innerHTML =
       "<div class='stat'><b>" + meta.output + "</b><span>конфигов</span></div>" +
       "<div class='stat'><b>" + okSources + "/" + meta.sources.length + "</b><span>источников</span></div>" +
