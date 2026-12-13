@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T15:09:10+00:00",
+  "generated_at": "2026-12-13T15:21:32+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
@@ -31,13 +31,13 @@
     }
   ],
   "total": 4726,
-  "output": 6,
-  "alive": 6,
+  "output": 5,
+  "alive": 5,
   "tg_proxies": 94,
-  "fingerprint": "ca118e18425bbdbe",
+  "fingerprint": "606a9c65c3086448",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T15:36:21+00:00",
+  "verified_at": "2026-12-13T15:54:41+00:00",
   "ru_checked": 404,
-  "ru_dead": 398,
-  "median_ms": 1900
+  "ru_dead": 399,
+  "median_ms": 3110
 }
