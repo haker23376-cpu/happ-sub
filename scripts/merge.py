@@ -24,7 +24,7 @@ import sys
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) happ-sub/1.0"
@@ -142,8 +142,23 @@ def read_source(src: str, timeout: float, tg_pages: int = 1) -> tuple[str, bool]
     return Path(src).expanduser().read_text(encoding="utf-8", errors="replace"), False
 
 
-def extract_html(html: str) -> tuple[list[str], list[str]]:
+def extract_html(html: str, max_age_hours: float = 0) -> tuple[list[str], list[str]]:
     """Вытаскивает ссылки из HTML-превью Telegram."""
+    if max_age_hours > 0:
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+        kept_blocks = []
+        for block in re.split(r'<div class="tgme_widget_message[^"]*"', html):
+            found = re.search(r'datetime="([^"]+)"', block)
+            if found:
+                try:
+                    moment = datetime.fromisoformat(found.group(1).replace("Z", "+00:00"))
+                    if moment < cutoff:
+                        continue
+                except ValueError:
+                    pass
+            kept_blocks.append(block)
+        html = "\n".join(kept_blocks)
+
     text = html_lib.unescape(html)
     text = re.sub(r"(?i)<br\s*/?>", "\n", text)
     text = re.sub(r"<[^>]+>", "\n", text)
@@ -221,6 +236,7 @@ def main(argv=None) -> int:
     ap.add_argument("--probe-timeout", type=float, default=4, help="таймаут TCP-проверки, сек")
     ap.add_argument("--jobs", type=int, default=32, help="потоков для проверки")
     ap.add_argument("--tg-pages", type=int, default=1, help="страниц веб-превью Telegram на канал")
+    ap.add_argument("--max-age-hours", type=float, default=0, help="брать только сообщения не старше N часов")
     args = ap.parse_args(argv)
 
     src_path = Path(args.sources)
@@ -249,7 +265,12 @@ def main(argv=None) -> int:
         entry = {"source": src, "ok": False, "configs": 0, "proxies": 0, "error": None}
         try:
             text, is_html = read_source(src, args.timeout, args.tg_pages)
-            configs, proxies = extract_html(text) if is_html else split_links(decode_subscription(text))
+            if is_html:
+                configs, proxies = extract_html(text, args.max_age_hours)
+                if args.max_age_hours and not configs:
+                    configs, proxies = extract_html(text, 0)  # предохранитель от пустоты
+            else:
+                configs, proxies = split_links(decode_subscription(text))
             entry["ok"] = True
             entry["configs"] = len(configs)
             entry["proxies"] = len(proxies)

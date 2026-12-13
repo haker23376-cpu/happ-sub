@@ -297,7 +297,9 @@
 
   function renderMeta(meta) {
     var okSources = meta.sources.filter(function (s) { return s.ok; }).length;
-    document.getElementById("updated").textContent = "обновлено " + relTime(meta.generated_at);
+    document.getElementById("updated").textContent =
+      "обновлено " + relTime(meta.generated_at) +
+      (meta.ru_checked ? " · проверено из РФ: " + meta.ru_checked : "");
     document.getElementById("stats").innerHTML =
       "<div class='stat'><b>" + meta.output + "</b><span>конфигов</span></div>" +
       "<div class='stat'><b>" + okSources + "/" + meta.sources.length + "</b><span>источников</span></div>" +
