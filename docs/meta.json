@@ -1,24 +1,22 @@
 {
-  "generated_at": "2026-12-13T13:54:32+00:00",
+  "generated_at": "2026-12-13T14:24:50+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
       "ok": true,
-      "configs": 91,
-      "proxies": 49,
+      "configs": 350,
+      "proxies": 106,
       "error": null
     }
   ],
-  "total": 80,
-  "output": 2,
-  "alive": 2,
-  "tg_proxies": 48,
-  "fingerprint": "eaf43e10e8b43789",
-  "xray_checked": 80,
-  "xray_dead": 55,
-  "ru_checked": 2,
-  "ru_dead": 0,
+  "total": 269,
+  "output": 7,
+  "alive": 7,
+  "tg_proxies": 94,
+  "fingerprint": "332a0166de001b76",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T14:24:10+00:00",
-  "median_ms": 2360
+  "verified_at": "2026-12-13T14:34:37+00:00",
+  "ru_checked": 9,
+  "ru_dead": 0,
+  "median_ms": 6800
 }
