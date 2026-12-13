@@ -5,6 +5,11 @@ on:
     # каждые 4 часа
     - cron: "0 */4 * * *"
   workflow_dispatch:
+    inputs:
+      force_notify:
+        description: "Отправить в Telegram даже без изменений"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -38,7 +43,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SUB_PUBLIC_URL: https://haker23376-cpu.github.io/happ-sub/sub.txt
-        run: python scripts/notify.py --dist dist --compare docs/meta.json
+        run: python scripts/notify.py --dist dist --compare docs/meta.json ${{ inputs.force_notify && '--force' || '' }}
 
       - name: Copy to Pages folder
         run: |
