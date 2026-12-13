@@ -1,22 +1,29 @@
 {
-  "generated_at": "2026-12-13T13:12:01+00:00",
+  "generated_at": "2026-12-13T14:42:52+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
       "ok": true,
-      "configs": 87,
-      "proxies": 35,
+      "configs": 350,
+      "proxies": 106,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+      "ok": true,
+      "configs": 4496,
+      "proxies": 0,
       "error": null
     }
   ],
-  "total": 78,
-  "output": 5,
-  "alive": 5,
-  "tg_proxies": 35,
-  "fingerprint": "0612deb35053d603",
+  "total": 4444,
+  "output": 7,
+  "alive": 7,
+  "tg_proxies": 94,
+  "fingerprint": "4137f1eb69017b0d",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T14:45:50+00:00",
-  "ru_checked": 68,
-  "ru_dead": 63,
-  "median_ms": 9470
+  "verified_at": "2026-12-13T14:56:13+00:00",
+  "ru_checked": 186,
+  "ru_dead": 179,
+  "median_ms": 4470
 }
