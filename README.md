@@ -9,7 +9,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
-[![Update](https://github.com/OWNER/REPO/actions/workflows/update.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/update.yml)
+[![Update](https://github.com/haker23376-cpu/happ-sub/actions/workflows/update.yml/badge.svg)](https://github.com/haker23376-cpu/happ-sub/actions/workflows/update.yml)
 
 </div>
 
@@ -49,12 +49,12 @@ flowchart LR
    подключается одной строкой: `tg:channel_name`.
 3. **Включи Actions**: вкладка *Actions* → *I understand my workflows, go ahead and enable them*.
 4. **Включи Pages**: *Settings → Pages → Source: Deploy from a branch → main → `/docs`*.
-5. Через минуту открой `https://OWNER.github.io/REPO/` — там будет ссылка на подписку.
+5. Через минуту открой `https://haker23376-cpu.github.io/happ-sub/` — там будет ссылка на подписку.
 
 ## Подписка в Happ
 
 ```
-https://OWNER.github.io/REPO/sub.txt
+https://haker23376-cpu.github.io/happ-sub/sub.txt
 ```
 
 Happ → **Подписки** → **+** → **Добавить по ссылке** → вставить → сохранить.
