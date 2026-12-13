@@ -17,13 +17,13 @@
     }
   ],
   "total": 4444,
-  "output": 7,
-  "alive": 7,
+  "output": 4,
+  "alive": 4,
   "tg_proxies": 94,
-  "fingerprint": "4137f1eb69017b0d",
+  "fingerprint": "9a48155501430bb5",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T14:56:13+00:00",
-  "ru_checked": 186,
-  "ru_dead": 179,
-  "median_ms": 4470
+  "verified_at": "2026-12-13T15:05:37+00:00",
+  "ru_checked": 395,
+  "ru_dead": 391,
+  "median_ms": 5480
 }
