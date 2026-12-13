@@ -1,17 +1,21 @@
 {
-  "generated_at": "2026-12-13T13:13:52+00:00",
+  "generated_at": "2026-12-13T13:54:32+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
       "ok": true,
-      "configs": 87,
-      "proxies": 35,
+      "configs": 91,
+      "proxies": 49,
       "error": null
     }
   ],
-  "total": 78,
-  "output": 78,
-  "alive": null,
-  "tg_proxies": 35,
-  "fingerprint": "3c4af913d39cafa1"
+  "total": 80,
+  "output": 24,
+  "alive": 24,
+  "tg_proxies": 48,
+  "fingerprint": "4289f313a3420d21",
+  "xray_checked": 80,
+  "xray_dead": 55,
+  "ru_checked": 20,
+  "ru_dead": 1
 }
