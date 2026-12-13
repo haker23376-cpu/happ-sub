@@ -88,8 +88,15 @@ def probe_all(links: list[str], xray: str, args, retries: int | None = None) -> 
         return {}, 0
     tries = args.retries if retries is None else retries
     tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
+
+    def reachable_flag(link: str) -> bool:
+        host, port = merge.host_port(link)
+        if not host or not port:
+            return True  # не разобрали адрес — пусть решает xray
+        return tcp_open(link, args.tcp_timeout)
+
     with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
-        flags = list(pool.map(lambda l: tcp_open(l, args.tcp_timeout), tcp_targets))
+        flags = list(pool.map(reachable_flag, tcp_targets))
     reachable = [l for l, ok in zip(tcp_targets, flags) if ok]
     log(f"  TCP отвечает у {len(reachable)}/{len(tcp_targets)}")
 
@@ -142,8 +149,10 @@ def fetch_candidates(repo: Path, source: str) -> Path | None:
         )
         run_id = (listed.stdout or "").strip()
         if listed.returncode == 0 and run_id:
+            if target.exists():
+                shutil.rmtree(target, ignore_errors=True)
             got = subprocess.run(
-                [gh, "run", "download", run_id, "--name", "candidates", "--dir", str(target), "--clobber"],
+                [gh, "run", "download", run_id, "--name", "candidates", "--dir", str(target)],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
             if got.returncode == 0 and (target / "sub-plain.txt").exists():
