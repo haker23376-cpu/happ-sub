@@ -13,10 +13,10 @@
   "output": 5,
   "alive": 5,
   "tg_proxies": 35,
-  "fingerprint": "abe87b4072cfecbe",
+  "fingerprint": "0612deb35053d603",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T14:40:02+00:00",
-  "ru_checked": 26,
-  "ru_dead": 21,
-  "median_ms": 8109
+  "verified_at": "2026-12-13T14:45:50+00:00",
+  "ru_checked": 68,
+  "ru_dead": 63,
+  "median_ms": 9470
 }
