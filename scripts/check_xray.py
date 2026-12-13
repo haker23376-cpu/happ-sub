@@ -35,8 +35,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import merge  # noqa: E402
 
 TEST_URLS = [
+    "http://cp.cloudflare.com/generate_204",
+    "http://connectivitycheck.gstatic.com/generate_204",
     "https://www.gstatic.com/generate_204",
-    "https://cp.cloudflare.com/generate_204",
+    "http://detectportal.firefox.com/success.txt",
 ]
 SKIP_SCHEMES = {"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "juicity", "anytls", "ssr"}
 XRAY_VERSION = "v25.3.6"
@@ -75,6 +77,15 @@ def ensure_xray(bin_dir: Path) -> Path:
 def _q(query: str, key: str, default: str = "") -> str:
     values = urllib.parse.parse_qs(query, keep_blank_values=True).get(key)
     return values[0] if values else default
+
+
+def _raw(query: str, key: str, default: str = "") -> str:
+    """Значение как есть, без percent-декодирования: путь должен уходить в запрос закодированным."""
+    for part in query.split("&"):
+        name, _, value = part.partition("=")
+        if name == key:
+            return value
+    return default
 
 
 def _stream(security: str, network: str, query: str, host: str) -> dict:
