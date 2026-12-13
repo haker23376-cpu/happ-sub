@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Единая подписка · Happ</title>
-<meta name="description" content="Все конфиги из твоих источников — в одной ссылке для Happ.">
+<meta name="description" content="Все конфиги из твоих источников — в одной ссылке для Happ. Обновляется каждые 4 часа.">
 <style>
   :root{
     --bg:#0a0d12; --card:#11161e; --line:#1e2632;
@@ -24,7 +24,7 @@
     min-height:100vh;
   }
   main{max-width:880px;margin:0 auto;padding:44px 20px 72px}
-  header{text-align:center;margin-bottom:28px}
+  header{text-align:center;margin-bottom:26px}
   .mark{
     width:56px;height:56px;margin:0 auto 16px;border-radius:16px;
     display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;
@@ -33,11 +33,12 @@
   }
   h1{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.4px}
   .lead{color:var(--muted);margin:0;font-size:15px}
+  .updated{color:#5f6b7a;font-size:12.5px;margin:10px 0 0}
   .card{
     background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--card);
     border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;
   }
-  h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 14px;font-weight:600}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 14px;font-weight:600}
   .urow{display:flex;gap:10px;align-items:stretch}
   code.url{
     flex:1;min-width:0;overflow:auto;white-space:nowrap;
@@ -52,11 +53,25 @@
   button:hover{filter:brightness(1.08)}
   button:active{transform:translateY(1px)}
   button.copied{background:linear-gradient(135deg,var(--accent),#9d86ff);color:#fff}
-  .hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .ghost{
+    color:#b7c4d6;text-decoration:none;font-size:13px;font-weight:600;
+    border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:#0b1017;
+  }
+  .ghost:hover{border-color:#33415a;color:#fff}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .steps li{display:flex;align-items:center;gap:12px;background:#0b1017;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .steps li > span{
+    width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:#08120e;
+    background:linear-gradient(135deg,var(--accent2),#3ee0b4);
+  }
+  .steps b{display:block;font-size:14px}
+  .steps small{color:var(--muted);font-size:12.5px}
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .stat b{display:block;font-size:24px;letter-spacing:-.5px}
-  .stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+  .stat span{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
   th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
@@ -65,9 +80,22 @@
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
   .ok{background:var(--accent2);box-shadow:0 0 10px rgba(34,211,166,.6)}
   .bad{background:var(--danger);box-shadow:0 0 10px rgba(242,85,90,.5)}
-  ol.cfg{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .tools{display:flex;gap:10px;margin-bottom:12px}
+  .tools input{
+    flex:1;min-width:0;background:#0b1017;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:10px 12px;font-size:13.5px;outline:none;
+  }
+  .tools input:focus{border-color:#3a4a68}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .chip{
+    background:#0b1017;border:1px solid var(--line);color:#aab6c7;
+    border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .chip:hover{color:#fff;border-color:#33415a}
+  .chip.on{background:rgba(124,92,255,.18);border-color:#5c46c9;color:#c9bcff}
+  ol.cfg{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   ol.cfg li{
-    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    display:flex;align-items:center;gap:9px;padding:9px 10px 9px 12px;
     background:#0b1017;border:1px solid var(--line);border-radius:10px;
     font-size:13px;min-width:0;
   }
@@ -76,16 +104,30 @@
     padding:5px 8px;border-radius:6px;background:rgba(124,92,255,.16);color:#b9a8ff;flex:none;
   }
   .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-  .host{color:var(--muted);font:12px ui-monospace,Consolas,monospace;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .more{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px}
-  footer{color:#5f6b7a;text-align:center;font-size:12.5px;margin-top:34px;line-height:2}
-  footer a{color:#7f8b9c;white-space:nowrap}
+  .host{color:var(--muted);font:12px ui-monospace,Consolas,monospace;flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp{
+    flex:none;background:transparent;border:1px solid var(--line);color:#7f8b9c;
+    border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:600;
+  }
+  .cp:hover{color:#fff;border-color:#33415a}
+  .more{color:var(--muted);font-size:12.5px;text-align:center;margin:12px 0 0}
+  footer{color:#5f6b7a;text-align:center;font-size:12.5px;margin-top:34px;line-height:1.9}
+  footer a{color:#8b98a9;white-space:nowrap;text-decoration:none;border-bottom:1px solid #2a3446}
+  footer a:hover{color:#fff}
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:#22d3a6;color:#08120e;font-weight:700;font-size:13.5px;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;z-index:10;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
   .empty{color:var(--muted);font-size:13.5px}
   @media (max-width:640px){
     .grid{grid-template-columns:repeat(2,1fr)}
     .urow{flex-direction:column}
-    button{padding:12px}
+    .urow button{padding:12px}
     h1{font-size:25px}
+    .host{display:none}
   }
 </style>
 </head>
@@ -94,16 +136,29 @@
   <header>
     <div class="mark">◆</div>
     <h1>Единая подписка</h1>
-    <p class="lead">Все конфиги из твоих источников — в одной ссылке для Happ</p>
+    <p class="lead">Все конфиги из Telegram-каналов и подписок — в одной ссылке для Happ</p>
+    <p class="updated" id="updated">загрузка…</p>
   </header>
 
   <section class="card">
     <h2>Ссылка для Happ</h2>
     <div class="urow">
-      <code class="url" id="subUrl">загрузка…</code>
+      <code class="url" id="subUrl">…</code>
       <button id="copyBtn">Копировать</button>
     </div>
-    <p class="hint">Happ → Подписки → «+» → «Добавить по ссылке» → вставить. Дальше Happ обновляет сам.</p>
+    <div class="hero-actions">
+      <a class="ghost" href="./sub.txt" target="_blank" rel="noopener">Открыть файл подписки</a>
+      <a class="ghost" href="./tg-proxies.txt" target="_blank" rel="noopener">TG-прокси</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Как добавить</h2>
+    <ol class="steps">
+      <li><span>1</span><div><b>Открой Happ</b><small>Телефон или ПК</small></div></li>
+      <li><span>2</span><div><b>Подписки → «+»</b><small>Добавить по ссылке</small></div></li>
+      <li><span>3</span><div><b>Вставь ссылку</b><small>Готово — обновляется само</small></div></li>
+    </ol>
   </section>
 
   <section class="grid" id="stats">
@@ -114,26 +169,30 @@
   </section>
 
   <section class="card">
-    <h2>Источники</h2>
-    <table>
-      <thead><tr><th>Источник</th><th style="width:90px">Статус</th><th style="width:80px">Конфигов</th></tr></thead>
-      <tbody id="sourcesBody"><tr><td colspan="3" class="empty">загрузка…</td></tr></tbody>
-    </table>
-  </section>
-
-  <section class="card">
     <h2>Конфиги <span id="cfgCount" style="color:#5f6b7a"></span></h2>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Поиск: имя, сервер, протокол…" autocomplete="off">
+    </div>
+    <div class="chips" id="chips"></div>
     <ol class="cfg" id="cfgList"><li class="empty">загрузка…</li></ol>
     <p class="more" id="cfgMore"></p>
   </section>
 
+  <section class="card">
+    <h2>Источники</h2>
+    <table>
+      <thead><tr><th>Источник</th><th style="width:80px">Статус</th><th style="width:70px">Штук</th></tr></thead>
+      <tbody id="sourcesBody"><tr><td colspan="3" class="empty">загрузка…</td></tr></tbody>
+    </table>
+  </section>
+
   <footer>
-    Обновляется автоматически через GitHub Actions ·
-    <a href="./sub.txt">sub.txt</a> ·
-    <a href="./sub-plain.txt">sub-plain.txt</a> ·
-    <a href="./tg-proxies.txt">tg-proxies.txt</a>
+    <div>Обновляется автоматически каждые 4 часа</div>
+    <div>Связь: <a href="mailto:haker23378@gmail.com">haker23378@gmail.com</a></div>
   </footer>
 </main>
+
+<div id="toast">Скопировано</div>
 
 <script>
 (function () {
@@ -143,29 +202,41 @@
   var subUrl = location.origin + base + "sub.txt";
   document.getElementById("subUrl").textContent = subUrl;
 
-  var copyBtn = document.getElementById("copyBtn");
-  copyBtn.addEventListener("click", function () {
-    var done = function () {
-      copyBtn.textContent = "Скопировано";
-      copyBtn.classList.add("copied");
-      setTimeout(function () {
-        copyBtn.textContent = "Копировать";
-        copyBtn.classList.remove("copied");
-      }, 1600);
-    };
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1500);
+  }
+
+  function copy(text, message) {
+    var done = function () { toast(message || "Скопировано"); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(subUrl).then(done, fallback);
+      navigator.clipboard.writeText(text).then(done, fallback);
     } else {
       fallback();
     }
     function fallback() {
       var ta = document.createElement("textarea");
-      ta.value = subUrl;
+      ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ }
+      try { document.execCommand("copy"); done(); } catch (e) {}
       document.body.removeChild(ta);
     }
+  }
+
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function () {
+    copy(subUrl, "Ссылка скопирована");
+    copyBtn.textContent = "Скопировано";
+    copyBtn.classList.add("copied");
+    setTimeout(function () {
+      copyBtn.textContent = "Копировать";
+      copyBtn.classList.remove("copied");
+    }, 1600);
   });
 
   function b64d(s) {
@@ -205,18 +276,33 @@
     });
   }
 
+  function relTime(iso) {
+    var date = new Date(iso);
+    if (isNaN(date)) return "—";
+    var diff = Math.round((date.getTime() - Date.now()) / 1000);
+    var abs = Math.abs(diff);
+    var units = [
+      ["day", 86400], ["hour", 3600], ["minute", 60]
+    ];
+    try {
+      var rtf = new Intl.RelativeTimeFormat("ru", { numeric: "auto" });
+      for (var i = 0; i < units.length; i++) {
+        if (abs >= units[i][1] || units[i][0] === "minute") {
+          return rtf.format(Math.round(diff / units[i][1]), units[i][0]);
+        }
+      }
+    } catch (e) {}
+    return date.toLocaleString("ru-RU");
+  }
+
   function renderMeta(meta) {
     var okSources = meta.sources.filter(function (s) { return s.ok; }).length;
-    var date = new Date(meta.generated_at);
-    var when = isNaN(date) ? "—" : date.toLocaleString("ru-RU", {
-      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
-    });
-    var stats = document.getElementById("stats");
-    stats.innerHTML =
+    document.getElementById("updated").textContent = "обновлено " + relTime(meta.generated_at);
+    document.getElementById("stats").innerHTML =
       "<div class='stat'><b>" + meta.output + "</b><span>конфигов</span></div>" +
       "<div class='stat'><b>" + okSources + "/" + meta.sources.length + "</b><span>источников</span></div>" +
       "<div class='stat'><b>" + meta.tg_proxies + "</b><span>tg-прокси</span></div>" +
-      "<div class='stat'><b style='font-size:16px'>" + when + "</b><span>обновлено</span></div>";
+      "<div class='stat'><b style='font-size:15px'>" + relTime(meta.generated_at) + "</b><span>обновлено</span></div>";
 
     var body = document.getElementById("sourcesBody");
     if (!meta.sources.length) {
@@ -232,24 +318,71 @@
     }).join("");
   }
 
+  var links = [];
+  var items = [];
+  var proto = "all";
   var LIMIT = 300;
 
-  function renderConfigs(text) {
-    var links = text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
-    document.getElementById("cfgCount").textContent = "· " + links.length;
+  function render() {
+    var q = document.getElementById("search").value.trim().toLowerCase();
+    var shown = items.filter(function (it) {
+      if (proto !== "all" && it.i.p !== proto) return false;
+      if (!q) return true;
+      return (it.i.n + " " + it.i.h + " " + it.link).toLowerCase().indexOf(q) !== -1;
+    });
+
+    document.getElementById("cfgCount").textContent = "· " + shown.length + " из " + links.length;
+
     var list = document.getElementById("cfgList");
-    if (!links.length) {
-      list.innerHTML = "<li class='empty'>Пока пусто — добавь источники в sources.txt</li>";
+    if (!shown.length) {
+      list.innerHTML = "<li class='empty'>Ничего не найдено</li>";
+      document.getElementById("cfgMore").textContent = "";
       return;
     }
-    list.innerHTML = links.slice(0, LIMIT).map(function (link) {
-      var i = info(link);
-      return "<li><span class='proto'>" + esc(i.p) + "</span>" +
-        "<span class='name' title='" + esc(link) + "'>" + esc(i.n) + "</span>" +
-        "<span class='host'>" + esc(i.h) + "</span></li>";
+    list.innerHTML = shown.slice(0, LIMIT).map(function (it) {
+      return "<li><span class='proto'>" + esc(it.i.p) + "</span>" +
+        "<span class='name' title='" + esc(it.link) + "'>" + esc(it.i.n) + "</span>" +
+        "<span class='host'>" + esc(it.i.h) + "</span>" +
+        "<button class='cp' data-link='" + esc(it.link) + "'>copy</button></li>";
     }).join("");
     document.getElementById("cfgMore").textContent =
-      links.length > LIMIT ? "показаны первые " + LIMIT + " из " + links.length : "";
+      shown.length > LIMIT ? "показаны первые " + LIMIT + " из " + shown.length : "";
+  }
+
+  function renderChips() {
+    var counts = {};
+    items.forEach(function (it) { counts[it.i.p] = (counts[it.i.p] || 0) + 1; });
+    var names = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    var chips = document.getElementById("chips");
+    chips.innerHTML = "<button class='chip on' data-proto='all'>все · " + items.length + "</button>" +
+      names.map(function (n) {
+        return "<button class='chip' data-proto='" + esc(n) + "'>" + esc(n) + " · " + counts[n] + "</button>";
+      }).join("");
+  }
+
+  document.getElementById("chips").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    proto = btn.getAttribute("data-proto");
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"), function (c) {
+      c.classList.toggle("on", c === btn);
+    });
+    render();
+  });
+
+  document.getElementById("cfgList").addEventListener("click", function (e) {
+    var btn = e.target.closest(".cp");
+    if (!btn) return;
+    copy(btn.getAttribute("data-link"), "Конфиг скопирован");
+  });
+
+  document.getElementById("search").addEventListener("input", render);
+
+  function renderConfigs(text) {
+    links = text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    items = links.map(function (link) { return { link: link, i: info(link) }; });
+    renderChips();
+    render();
   }
 
   get("./meta.json").then(function (t) { renderMeta(JSON.parse(t)); }).catch(function () {});
