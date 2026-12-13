@@ -74,5 +74,9 @@ jobs:
             echo "no changes"
           else
             git commit -m "chore: refresh subscription"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push; then break; fi
+              sleep 6
+            done
           fi
