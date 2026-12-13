@@ -82,11 +82,13 @@ def save_state(path: Path, state: dict) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def probe_all(links: list[str], xray: str, args, retries: int | None = None) -> tuple[dict[str, float], int]:
+def probe_all(links: list[str], xray: str, args, retries: int | None = None,
+              timeout: float | None = None) -> tuple[dict[str, float], int]:
     """TCP-отсев, потом реальное подключение. Возвращает ({ссылка: задержка}, сколько проверено)."""
     if not links:
         return {}, 0
     tries = args.retries if retries is None else retries
+    wait = args.timeout if timeout is None else timeout
     tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
 
     def reachable_flag(link: str) -> bool:
@@ -110,7 +112,7 @@ def probe_all(links: list[str], xray: str, args, retries: int | None = None) -> 
             outbound = check_xray.parse_link(link)
             if outbound is None:
                 continue
-            futures[pool.submit(check_xray.check_one, xray, outbound, args.timeout, tries)] = link
+            futures[pool.submit(check_xray.check_one, xray, outbound, wait, tries)] = link
         for future, link in futures.items():
             try:
                 ok, latency = future.result()
@@ -203,7 +205,7 @@ def run(args) -> int:
     # 1. перепроверяем тех, кто работал в прошлый раз
     known_links = [l for l in known if l in link_set]
     log(f"перепроверяю известных рабочих: {len(known_links)}")
-    verified, checked = probe_all(known_links, str(xray), args)
+    verified, checked = probe_all(known_links, str(xray), args, timeout=max(8.0, args.timeout))
 
     # 2. добираем новую порцию из очереди
     now_ts = time.time()
