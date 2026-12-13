@@ -2,8 +2,8 @@ name: Update subscription
 
 on:
   schedule:
-    # каждые 6 часов
-    - cron: "0 */6 * * *"
+    # каждые 4 часа
+    - cron: "0 */4 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Merge subscriptions
-        run: python scripts/merge.py --sources sources.txt --out dist
+        run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 2
 
       - name: Copy to Pages folder
         run: |

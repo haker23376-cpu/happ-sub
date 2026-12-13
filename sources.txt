@@ -3,14 +3,14 @@
 #  Одна строка = один источник. Строки с # игнорируются.
 #
 #  Поддерживается:
+#    tg:channel_name        — публичный канал Telegram (веб-превью, без логина)
+#    https://t.me/channel   — то же самое
 #    https://...            — обычная ссылка на подписку
 #    file:imported.txt      — локальный файл со списком конфигов
-#
-#  Примеры (раскомментируй и вставь свои):
 # ---------------------------------------------------------------------------
 
-# https://example.com/api/v1/client/subscribe?token=XXXX
-# https://another-provider.net/sub/abcdef
+tg:vekblove0
 
-# Ссылки, вытащенные из Telegram:
+# Примеры:
+# https://example.com/api/v1/client/subscribe?token=XXXX
 # file:imported.txt

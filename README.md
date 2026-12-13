@@ -39,13 +39,14 @@ flowchart LR
     M --> D["dist/sub.txt"]
     D --> P["GitHub Pages"]
     P --> H["Happ"]
-    G["GitHub Actions · cron 6h"] -.-> M
+    G["GitHub Actions · cron 4h"] -.-> M
 ```
 
 ## Быстрый старт
 
 1. **Создай репозиторий** и залей эти файлы (публичный — тогда Pages бесплатный).
-2. **Заполни `sources.txt`** — по одной ссылке на строку.
+2. **Заполни `sources.txt`** — по одной ссылке на строку. Публичный канал Telegram
+   подключается одной строкой: `tg:channel_name`.
 3. **Включи Actions**: вкладка *Actions* → *I understand my workflows, go ahead and enable them*.
 4. **Включи Pages**: *Settings → Pages → Source: Deploy from a branch → main → `/docs`*.
 5. Через минуту открой `https://OWNER.github.io/REPO/` — там будет ссылка на подписку.
@@ -87,6 +88,18 @@ python scripts/telegram_import.py --chats @channel1 @channel2 --limit 1000 --che
 file:imported.txt
 ```
 
+## Канал Telegram без логина
+
+Публичный канал подключается одной строкой — аккаунт и API не нужны:
+
+```
+tg:vekblove0
+```
+
+Сборщик читает веб-превью `https://t.me/s/vekblove0`, вытаскивает конфиги и
+MTProto-прокси из последних сообщений. `--tg-pages N` задаёт, сколько страниц
+листать (1 страница ≈ 20 сообщений).
+
 ## Локальный запуск
 
 ```bash
@@ -102,6 +115,7 @@ python scripts/merge.py --sources sources.txt --out dist --check --drop-dead
 | `--drop-dead` | выкинуть недоступные из результата |
 | `--jobs N` | потоков для проверки (по умолчанию 32) |
 | `--timeout N` | таймаут загрузки источника |
+| `--tg-pages N` | сколько страниц веб-превью Telegram листать |
 
 Результат в `dist/`:
 

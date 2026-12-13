@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import html as html_lib
 import json
 import re
 import socket
@@ -34,6 +35,19 @@ CONFIG_SCHEMES = (
 )
 CONFIG_RE = re.compile(r"^(?:" + "|".join(CONFIG_SCHEMES) + r")://", re.IGNORECASE)
 TG_PROXY_RE = re.compile(r"(?:tg://proxy\?|t\.me/proxy\?)", re.IGNORECASE)
+
+# Поиск ссылок внутри свободного текста / HTML-страницы.
+CONFIG_ANY_RE = re.compile(
+    r"(?i)(?:^|[\s\"'(])((?:"
+    + "|".join(CONFIG_SCHEMES)
+    + r")://[^\s\"'<>]+)"
+)
+TG_PROXY_ANY_RE = re.compile(r"(?i)(?:tg://proxy\?|https://t\.me/proxy\?)[^\s\"'<>]+")
+
+# Источник вида tg:channel_name или https://t.me/channel_name
+TG_SOURCE_RE = re.compile(
+    r"^(?:tg:|https?://t\.me/(?:s/)?)([A-Za-z0-9_]{4,})(?:[/?#].*)?$", re.IGNORECASE
+)
 
 # Протоколы поверх UDP: TCP-проверка к ним неприменима.
 UDP_ONLY = {"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "juicity", "anytls"}
@@ -98,12 +112,43 @@ def fetch(url: str, timeout: float) -> str:
     return raw.decode("utf-8", "replace")
 
 
-def read_source(src: str, timeout: float) -> str:
+def fetch_telegram(channel: str, timeout: float, pages: int) -> str:
+    """Публичный веб-превью канала: https://t.me/s/<channel> (без логина)."""
+    chunks: list[str] = []
+    before = None
+    for _ in range(max(1, pages)):
+        url = f"https://t.me/s/{channel}"
+        if before is not None:
+            url += f"?before={before}"
+        page = fetch(url, timeout)
+        chunks.append(page)
+        ids = [int(x) for x in re.findall(r'data-post="[^"/]+/(\d+)"', page)]
+        if not ids:
+            break
+        before = min(ids)
+    return "\n".join(chunks)
+
+
+def read_source(src: str, timeout: float, tg_pages: int = 1) -> tuple[str, bool]:
+    """Возвращает (текст, это_html)."""
+    match = TG_SOURCE_RE.match(src)
+    if match:
+        return fetch_telegram(match.group(1), timeout, tg_pages), True
     if src.startswith("file:"):
-        return Path(src[5:]).expanduser().read_text(encoding="utf-8", errors="replace")
+        return Path(src[5:]).expanduser().read_text(encoding="utf-8", errors="replace"), False
     if src.startswith(("http://", "https://")):
-        return fetch(src, timeout)
-    return Path(src).expanduser().read_text(encoding="utf-8", errors="replace")
+        return fetch(src, timeout), False
+    return Path(src).expanduser().read_text(encoding="utf-8", errors="replace"), False
+
+
+def extract_html(html: str) -> tuple[list[str], list[str]]:
+    """Вытаскивает ссылки из HTML-превью Telegram."""
+    text = html_lib.unescape(html)
+    text = re.sub(r"(?i)<br\s*/?>", "\n", text)
+    text = re.sub(r"<[^>]+>", "\n", text)
+    configs = [m.group(1).strip() for m in CONFIG_ANY_RE.finditer(text)]
+    proxies = [m.group(0).strip() for m in TG_PROXY_ANY_RE.finditer(text)]
+    return configs, proxies
 
 
 # --------------------------------------------------------------------------- #
@@ -174,6 +219,7 @@ def main(argv=None) -> int:
     ap.add_argument("--drop-dead", action="store_true", help="убрать недоступные (требует --check)")
     ap.add_argument("--probe-timeout", type=float, default=4, help="таймаут TCP-проверки, сек")
     ap.add_argument("--jobs", type=int, default=32, help="потоков для проверки")
+    ap.add_argument("--tg-pages", type=int, default=1, help="страниц веб-превью Telegram на канал")
     args = ap.parse_args(argv)
 
     src_path = Path(args.sources)
@@ -201,8 +247,8 @@ def main(argv=None) -> int:
     for src in sources:
         entry = {"source": src, "ok": False, "configs": 0, "proxies": 0, "error": None}
         try:
-            text = read_source(src, args.timeout)
-            configs, proxies = split_links(decode_subscription(text))
+            text, is_html = read_source(src, args.timeout, args.tg_pages)
+            configs, proxies = extract_html(text) if is_html else split_links(decode_subscription(text))
             entry["ok"] = True
             entry["configs"] = len(configs)
             entry["proxies"] = len(proxies)

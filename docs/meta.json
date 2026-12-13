@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-13T12:49:56+00:00",
+  "sources": [
+    {
+      "source": "tg:vekblove0",
+      "ok": true,
+      "configs": 87,
+      "proxies": 35,
+      "error": null
+    }
+  ],
+  "total": 78,
+  "output": 78,
+  "alive": null,
+  "tg_proxies": 35
+}
