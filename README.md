@@ -100,6 +100,39 @@ tg:vekblove0
 MTProto-прокси из последних сообщений. `--tg-pages N` задаёт, сколько страниц
 листать (1 страница ≈ 20 сообщений).
 
+## Доставка в Telegram
+
+Каждая сборка присылает сводку и TG-прокси прямо в чат через Bot API. Бесплатно,
+без userbot и без твоего аккаунта.
+
+1. `@BotFather` → `/newbot` → имя → получи токен.
+2. Напиши своему боту любое сообщение (иначе он не видит чат).
+3. Узнай `chat_id`:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = "123456:AA..."
+python scripts/notify.py --discover
+```
+
+4. Положи токен и id в секреты репозитория:
+
+```powershell
+gh secret set TELEGRAM_BOT_TOKEN
+gh secret set TELEGRAM_CHAT_ID
+```
+
+С этого момента шаг `Notify Telegram` в workflow отправляет:
+
+- сообщение с числом конфигов, ссылкой на подписку и кнопками;
+- TG-прокси пачками по 15 — каждую ссылку можно нажать и добавить прокси.
+
+Отправка идёт только когда набор конфигов реально изменился (сравнение по
+`fingerprint` в `meta.json`). Проверить содержимое без отправки:
+
+```powershell
+python scripts/notify.py --dist dist --dry-run
+```
+
 ## Локальный запуск
 
 ```bash
@@ -140,6 +173,7 @@ dist/
 │   └── meta.json
 ├── scripts/
 │   ├── merge.py                   # сборщик
+│   ├── notify.py                  # отправка в Telegram
 │   ├── telegram_import.py         # импорт из TG
 │   └── requirements.txt
 └── sources.txt                    # твои источники

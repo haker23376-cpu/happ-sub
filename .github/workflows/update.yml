@@ -32,6 +32,14 @@ jobs:
       - name: Merge subscriptions
         run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 2
 
+      - name: Notify Telegram
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUB_PUBLIC_URL: https://haker23376-cpu.github.io/happ-sub/sub.txt
+        run: python scripts/notify.py --dist dist --compare docs/meta.json
+
       - name: Copy to Pages folder
         run: |
           mkdir -p docs

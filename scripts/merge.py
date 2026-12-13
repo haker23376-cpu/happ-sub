@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import html as html_lib
 import json
 import re
@@ -297,6 +298,9 @@ def main(argv=None) -> int:
         "output": len(final),
         "alive": sum(alive) if args.check else None,
         "tg_proxies": len(all_proxies),
+        "fingerprint": hashlib.sha256(
+            ("\n".join(final) + "\n##\n" + "\n".join(all_proxies)).encode("utf-8")
+        ).hexdigest()[:16],
     }
     (out / "meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
