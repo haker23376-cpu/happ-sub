@@ -80,10 +80,10 @@ def save_state(path: Path, state: dict) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def probe_all(links: list[str], xray: str, args) -> dict[str, float]:
-    """Проверяет ссылки: сначала TCP, потом xray. Возвращает {ссылка: задержка}."""
+def probe_all(links: list[str], xray: str, args) -> tuple[dict[str, float], int]:
+    """Проверяет ссылки: сначала TCP, потом xray. Возвращает ({ссылка: задержка}, сколько проверено)."""
     if not links:
-        return {}
+        return {}, 0
     tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
     with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
         flags = list(pool.map(lambda l: tcp_open(l, args.tcp_timeout), tcp_targets))
@@ -92,7 +92,8 @@ def probe_all(links: list[str], xray: str, args) -> dict[str, float]:
 
     found: dict[str, float] = {}
     if not reachable:
-        return found
+        return found, 0
+    checked = 0
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = {}
         for link in reachable:
@@ -105,10 +106,11 @@ def probe_all(links: list[str], xray: str, args) -> dict[str, float]:
                 ok, latency = future.result()
             except Exception:
                 ok, latency = False, 0.0
+            checked += 1
             if ok:
                 found[link] = latency
     log(f"  подключение работает у {len(found)}")
-    return found
+    return found, checked
 
 
 def main() -> int:
@@ -122,7 +124,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=8)
     ap.add_argument("--tcp-timeout", type=float, default=3.5)
     ap.add_argument("--retries", type=int, default=2)
-    ap.add_argument("--new-limit", type=int, default=80, help="сколько новых кандидатов брать за прогон")
+    ap.add_argument("--new-limit", type=int, default=120, help="сколько новых кандидатов брать за прогон")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--no-pull", action="store_true")
     args = ap.parse_args()
@@ -159,7 +161,7 @@ def main() -> int:
     # 1. перепроверяем тех, кто работал в прошлый раз
     known_links = [l for l in known if l in links]
     log(f"перепроверяю известных рабочих: {len(known_links)}")
-    verified = probe_all(known_links, str(xray), args)
+    verified, checked = probe_all(known_links, str(xray), args)
 
     # 2. добираем новую порцию из очереди
     fresh = [l for l in links if l not in known]
@@ -167,7 +169,9 @@ def main() -> int:
         offset = int(state.get("offset", 0)) % len(fresh)
         batch = fresh[offset : offset + max(0, args.new_limit)]
         log(f"новых кандидатов: {len(fresh)}, беру {len(batch)} (с позиции {offset})")
-        verified.update(probe_all(batch, str(xray), args))
+        found, done = probe_all(batch, str(xray), args)
+        verified.update(found)
+        checked += done
         state["offset"] = (offset + len(batch)) % len(fresh)
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -195,8 +199,8 @@ def main() -> int:
         "tg_proxies": len([p for p in proxies.splitlines() if p.strip()]),
         "vantage": "RU-PC",
         "verified_at": now,
-        "ru_checked": len(known_links) + len(verified),
-        "ru_dead": 0,
+        "ru_checked": checked,
+        "ru_dead": checked - len(kept),
         "median_ms": int(sorted(verified.values())[len(verified) // 2] * 1000) if verified else None,
         "fingerprint": hashlib.sha256((plain + "\n##\n" + proxies).encode("utf-8")).hexdigest()[:16],
     })
