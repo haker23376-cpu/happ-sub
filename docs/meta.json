@@ -910,10 +910,10 @@
   "alive": 7,
   "tg_proxies": 584,
   "tg_fresh": 269,
-  "fingerprint": "64a0491b7327de84",
+  "fingerprint": "914508b65342c117",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-14T06:10:02+00:00",
-  "ru_checked": 1203,
-  "ru_dead": 1196,
-  "median_ms": 2720
+  "verified_at": "2026-12-14T06:15:02+00:00",
+  "ru_checked": 1195,
+  "ru_dead": 1188,
+  "median_ms": 2150
 }
