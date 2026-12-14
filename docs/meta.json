@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-13T15:21:32+00:00",
+  "generated_at": "2026-12-14T05:29:39+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
       "ok": true,
       "configs": 350,
-      "proxies": 106,
+      "proxies": 112,
       "error": null
     },
     {
@@ -25,19 +25,894 @@
     {
       "source": "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
       "ok": true,
+      "configs": 140,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/mix",
+      "ok": true,
+      "configs": 1867,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
+      "ok": true,
+      "configs": 5609,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+      "ok": true,
+      "configs": 13,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
+      "ok": true,
+      "configs": 20,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/freefq/free/master/v2",
+      "ok": true,
+      "configs": 15,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.txt",
+      "ok": true,
+      "configs": 440,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.base64.txt",
+      "ok": true,
+      "configs": 440,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/verified.txt",
+      "ok": true,
+      "configs": 440,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://leechuihui.github.io/FreeHarbor/sub/verified.txt",
+      "ok": true,
+      "configs": 440,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://leechuihui.github.io/FreeHarbor/sub/all.txt",
+      "ok": true,
+      "configs": 440,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
+      "ok": true,
+      "configs": 31,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Andrejewild/hiddify-singbox-configs-ru/main/sub.txt",
+      "ok": true,
+      "configs": 20,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://paste.rs/aGWPo",
+      "ok": true,
+      "configs": 6,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://paste.rs/pDOiu",
+      "ok": true,
+      "configs": 6,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt",
+      "ok": true,
+      "configs": 20,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt",
+      "ok": true,
+      "configs": 9156,
+      "proxies": 693,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
+      "ok": true,
+      "configs": 1189,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vmess.txt",
+      "ok": true,
+      "configs": 4692,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/trojan.txt",
+      "ok": true,
+      "configs": 154,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/shadowsocks.txt",
+      "ok": true,
+      "configs": 2011,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/verified.txt",
+      "ok": true,
+      "configs": 772,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/verified_base64.txt",
+      "ok": true,
+      "configs": 772,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/top100.txt",
+      "ok": true,
+      "configs": 100,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/top100_base64.txt",
+      "ok": true,
+      "configs": 100,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/lite500.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/lite500_base64.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/all.txt",
+      "ok": true,
+      "configs": 27435,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/all_base64.txt",
+      "ok": true,
+      "configs": 20900,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/pattn-special.txt",
+      "ok": true,
+      "configs": 1921,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/pattn-special_base64.txt",
+      "ok": true,
+      "configs": 1921,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/iran-optimized.txt",
+      "ok": true,
+      "configs": 20009,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/iran-optimized_base64.txt",
+      "ok": true,
+      "configs": 20009,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/reality.txt",
+      "ok": true,
+      "configs": 9005,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/reality_base64.txt",
+      "ok": true,
+      "configs": 9005,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/cdn-ws-grpc.txt",
+      "ok": true,
+      "configs": 27121,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/cdn-ws-grpc_base64.txt",
+      "ok": true,
+      "configs": 20384,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/confighub.txt",
+      "ok": true,
+      "configs": 8795,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/confighub_base64.txt",
+      "ok": true,
+      "configs": 8795,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/whitelist.txt",
+      "ok": true,
+      "configs": 586,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/whitelist_base64.txt",
+      "ok": true,
+      "configs": 586,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vless.txt",
+      "ok": true,
+      "configs": 31031,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vless_base64.txt",
+      "ok": true,
+      "configs": 22585,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vmess.txt",
+      "ok": true,
+      "configs": 10471,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vmess_base64.txt",
+      "ok": true,
+      "configs": 10471,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/trojan.txt",
+      "ok": true,
+      "configs": 4094,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/trojan_base64.txt",
+      "ok": true,
+      "configs": 4094,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/ss.txt",
+      "ok": true,
+      "configs": 4605,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/ss_base64.txt",
+      "ok": true,
+      "configs": 4605,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/hysteria2.txt",
+      "ok": true,
+      "configs": 850,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/hysteria2_base64.txt",
+      "ok": true,
+      "configs": 850,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/us.txt",
+      "ok": true,
+      "configs": 10262,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/us_base64.txt",
+      "ok": true,
+      "configs": 10262,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ir.txt",
+      "ok": true,
+      "configs": 3667,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ir_base64.txt",
+      "ok": true,
+      "configs": 3667,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/de.txt",
+      "ok": true,
+      "configs": 3402,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/de_base64.txt",
+      "ok": true,
+      "configs": 3402,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ru.txt",
+      "ok": true,
+      "configs": 1574,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ru_base64.txt",
+      "ok": true,
+      "configs": 1574,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/fr.txt",
+      "ok": true,
+      "configs": 1552,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/fr_base64.txt",
+      "ok": true,
+      "configs": 1552,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/nl.txt",
+      "ok": true,
+      "configs": 1419,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/nl_base64.txt",
+      "ok": true,
+      "configs": 1419,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/cc.txt",
+      "ok": true,
+      "configs": 1088,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/cc_base64.txt",
+      "ok": true,
+      "configs": 1088,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ca.txt",
+      "ok": true,
+      "configs": 831,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ca_base64.txt",
+      "ok": true,
+      "configs": 831,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/gb.txt",
+      "ok": true,
+      "configs": 796,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/gb_base64.txt",
+      "ok": true,
+      "configs": 796,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/hk.txt",
+      "ok": true,
+      "configs": 766,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/hk_base64.txt",
+      "ok": true,
+      "configs": 766,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/jp.txt",
+      "ok": true,
+      "configs": 727,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/jp_base64.txt",
+      "ok": true,
+      "configs": 727,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/fi.txt",
+      "ok": true,
+      "configs": 604,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/fi_base64.txt",
+      "ok": true,
+      "configs": 604,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/top10_base64.txt",
+      "ok": true,
+      "configs": 10,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/top10.txt",
+      "ok": true,
+      "configs": 10,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/clean_all.txt",
+      "ok": true,
       "configs": 121,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/clean_all_base64.txt",
+      "ok": true,
+      "configs": 121,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_top10_base64.txt",
+      "ok": true,
+      "configs": 10,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_top10.txt",
+      "ok": true,
+      "configs": 10,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_all.txt",
+      "ok": true,
+      "configs": 75,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_all_base64.txt",
+      "ok": true,
+      "configs": 75,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/vless.txt",
+      "ok": true,
+      "configs": 6,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/vmess.txt",
+      "ok": true,
+      "configs": 31,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/trojan.txt",
+      "ok": true,
+      "configs": 2,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/ss.txt",
+      "ok": true,
+      "configs": 82,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/DE_base64.txt",
+      "ok": true,
+      "configs": 12,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/FR_base64.txt",
+      "ok": true,
+      "configs": 16,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/GB_base64.txt",
+      "ok": true,
+      "configs": 7,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/NL_base64.txt",
+      "ok": true,
+      "configs": 35,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/US_base64.txt",
+      "ok": true,
+      "configs": 46,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+      "ok": true,
+      "configs": 13,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://sub.shadowsharing.com/sub",
+      "ok": true,
+      "configs": 13,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ProblemTheCode/SylphNet-public/refs/heads/main/sub/sub.txt",
+      "ok": true,
+      "configs": 284,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ProblemTheCode/SylphNet-public/refs/heads/main/sub/sub_plain.txt",
+      "ok": true,
+      "configs": 284,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/All/All_Configs_Sub.txt",
+      "ok": true,
+      "configs": 8732,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/All/Base64/All_Configs_base64_Sub.txt",
+      "ok": true,
+      "configs": 8732,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Sub1.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Base64/Sub1_base64.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Sub2.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Base64/Sub2_base64.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Sub3.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Base64/Sub3_base64.txt",
+      "ok": true,
+      "configs": 80,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Sub1.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Base64/Sub1_base64.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Sub2.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Base64/Sub2_base64.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Sub3.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/500/Base64/Sub3_base64.txt",
+      "ok": true,
+      "configs": 500,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/vmess.txt",
+      "ok": true,
+      "configs": 808,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/vmess_base64.txt",
+      "ok": true,
+      "configs": 808,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/vless.txt",
+      "ok": true,
+      "configs": 5522,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/vless_base64.txt",
+      "ok": true,
+      "configs": 5522,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/trojan.txt",
+      "ok": true,
+      "configs": 295,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/trojan_base64.txt",
+      "ok": true,
+      "configs": 295,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/ss.txt",
+      "ok": true,
+      "configs": 2094,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/ss_base64.txt",
+      "ok": true,
+      "configs": 2094,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/all_configs.txt",
+      "ok": true,
+      "configs": 174,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
+      "ok": true,
+      "configs": 9,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/mix/sub.html",
+      "ok": true,
+      "configs": 37588,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/vless.html",
+      "ok": true,
+      "configs": 34193,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/vmess.html",
+      "ok": true,
+      "configs": 2222,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/trojan.html",
+      "ok": true,
+      "configs": 4058,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/ss.html",
+      "ok": true,
+      "configs": 1209,
+      "proxies": 0,
+      "error": null
+    },
+    {
+      "source": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/hy2.html",
+      "ok": true,
+      "configs": 87,
       "proxies": 0,
       "error": null
     }
   ],
-  "total": 4726,
+  "total": 70602,
   "output": 5,
   "alive": 5,
-  "tg_proxies": 94,
-  "fingerprint": "155f3ba78f876839",
+  "tg_proxies": 793,
+  "fingerprint": "bc083a4bc4480a83",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-14T05:21:27+00:00",
-  "ru_checked": 65,
-  "ru_dead": 60,
-  "median_ms": 1960
+  "verified_at": "2026-12-14T05:34:54+00:00",
+  "ru_checked": 356,
+  "ru_dead": 351,
+  "median_ms": 2920
 }
