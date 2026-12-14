@@ -136,7 +136,7 @@
   <header>
     <div class="mark">◆</div>
     <h1>Единая подписка</h1>
-    <p class="lead">Только рабочие серверы, проверенные из России — в одной ссылке для Happ</p>
+    <p class="lead">Только серверы, которые реально отвечают — в одной ссылке для Happ</p>
     <p class="updated" id="updated">загрузка…</p>
   </header>
 
@@ -159,7 +159,7 @@
       <li><span>2</span><div><b>Подписки → «+»</b><small>Добавить по ссылке</small></div></li>
       <li><span>3</span><div><b>Вставь ссылку</b><small>Готово — обновляется само</small></div></li>
     </ol>
-    <p class="more">Список меняется каждые 20 минут. Если сервер перестал отвечать — обнови подписку в Happ.</p>
+    <p class="more">Список обновляется каждый час. Если сервер перестал отвечать — обнови подписку в Happ.</p>
   </section>
 
   <section class="grid" id="stats">
@@ -298,14 +298,12 @@
 
   function renderMeta(meta) {
     var okSources = meta.sources.filter(function (s) { return s.ok; }).length;
-    var ru = meta.vantage === "RU-PC";
+    var checked = meta.checked || meta.ru_checked || meta.xray_checked;
     var checks = [];
-    if (meta.ru_checked) checks.push("из РФ: " + meta.ru_checked);
-    if (meta.xray_checked && !ru) checks.push("подключением: " + meta.xray_checked);
+    if (checked) checks.push("подключением: " + checked);
     document.getElementById("updated").textContent =
       "обновлено " + relTime(meta.verified_at || meta.generated_at) +
-      (checks.length ? " · проверено " + checks.join(", ") : "") +
-      (ru ? " · только рабочие" : "");
+      (checks.length ? " · проверено " + checks.join(", ") : "");
     document.getElementById("stats").innerHTML =
       "<div class='stat'><b>" + meta.output + "</b><span>рабочих</span></div>" +
       "<div class='stat'><b>" + okSources + "/" + meta.sources.length + "</b><span>источников</span></div>" +

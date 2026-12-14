@@ -23,12 +23,12 @@ permissions:
 
 concurrency:
   group: update-subscription
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -39,12 +39,11 @@ jobs:
       - name: Merge subscriptions
         run: python scripts/merge.py --sources sources.txt --out dist --tg-pages 8 --max-age-hours 336
 
-      - name: Publish candidates for RU check
-        uses: actions/upload-artifact@v4
-        with:
-          name: candidates
-          path: dist/
-          retention-days: 3
+      - name: Remember previous meta
+        run: cp docs/meta.json prev-meta.json 2>/dev/null || true
+
+      - name: Verify and publish
+        run: python scripts/verify_ci.py --dist dist --out docs
 
       - name: Notify Telegram
         continue-on-error: true
@@ -52,17 +51,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SUB_PUBLIC_URL: https://haker23376-cpu.github.io/happ-sub/sub.txt
-        run: python scripts/notify.py --dist dist --compare docs/meta.json ${{ inputs.force_notify && '--force' || '' }}
+        run: python scripts/notify.py --dist docs --compare prev-meta.json ${{ inputs.force_notify && '--force' || '' }}
 
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs
+          git add docs data
           if git diff --cached --quiet; then
             echo "no changes"
           else
-            git commit -m "chore: refresh candidates"
+            git commit -m "chore: verified subscription"
             for attempt in 1 2 3; do
               git pull --rebase --autostash origin main || true
               if git push; then break; fi
