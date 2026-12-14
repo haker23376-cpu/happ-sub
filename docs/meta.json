@@ -34,10 +34,10 @@
   "output": 5,
   "alive": 5,
   "tg_proxies": 94,
-  "fingerprint": "606a9c65c3086448",
+  "fingerprint": "155f3ba78f876839",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-13T15:54:41+00:00",
-  "ru_checked": 404,
-  "ru_dead": 399,
-  "median_ms": 3110
+  "verified_at": "2026-12-14T05:04:11+00:00",
+  "ru_checked": 163,
+  "ru_dead": 158,
+  "median_ms": 1990
 }
