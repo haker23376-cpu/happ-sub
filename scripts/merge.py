@@ -235,6 +235,7 @@ def main(argv=None) -> int:
     ap.add_argument("--drop-dead", action="store_true", help="убрать недоступные (требует --check)")
     ap.add_argument("--probe-timeout", type=float, default=4, help="таймаут TCP-проверки, сек")
     ap.add_argument("--jobs", type=int, default=32, help="потоков для проверки")
+    ap.add_argument("--fetch-jobs", type=int, default=16, help="потоков для загрузки источников")
     ap.add_argument("--tg-pages", type=int, default=1, help="страниц веб-превью Telegram на канал")
     ap.add_argument("--max-age-hours", type=float, default=0, help="брать только сообщения не старше N часов")
     args = ap.parse_args(argv)
@@ -255,37 +256,69 @@ def main(argv=None) -> int:
         print("В файле источников нет ни одной строки.", file=sys.stderr)
         return 2
 
+    # Источники-списки: строка "list:файл.txt" разворачивается в источники из файла.
+    expanded: list[str] = []
+    for src in sources:
+        if src.lower().startswith("list:"):
+            try:
+                inner = Path(src[5:]).expanduser().read_text(encoding="utf-8", errors="replace")
+            except OSError as exc:
+                print(f"[FAIL] {src} -> {type(exc).__name__}: {exc}")
+                continue
+            added = 0
+            for line in inner.splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                expanded.append(line)
+                added += 1
+            print(f"[LIST] {src} -> {added} источников")
+        else:
+            expanded.append(src)
+    sources = expanded
+
+    def load(src: str):
+        try:
+            text, is_html = read_source(src, args.timeout, args.tg_pages)
+            return src, text, is_html, None
+        except Exception as exc:  # noqa: BLE001
+            return src, "", False, f"{type(exc).__name__}: {exc}"
+
+    # Качаем источники параллельно: их много и часть висит до таймаута.
+    with ThreadPoolExecutor(max_workers=max(1, args.fetch_jobs)) as pool:
+        loaded = list(pool.map(load, sources))
+
     all_configs: list[str] = []
     seen_keys: set = set()
     all_proxies: list[str] = []
     seen_proxies: set[str] = set()
     report: list[dict] = []
 
-    for src in sources:
-        entry = {"source": src, "ok": False, "configs": 0, "proxies": 0, "error": None}
-        try:
-            text, is_html = read_source(src, args.timeout, args.tg_pages)
-            if is_html:
-                configs, proxies = extract_html(text, args.max_age_hours)
-                if args.max_age_hours and not configs:
-                    configs, proxies = extract_html(text, 0)  # предохранитель от пустоты
-            else:
-                configs, proxies = split_links(decode_subscription(text))
-            entry["ok"] = True
-            entry["configs"] = len(configs)
-            entry["proxies"] = len(proxies)
-            for link in configs:
-                key = config_key(link)
-                if key not in seen_keys:
-                    seen_keys.add(key)
-                    all_configs.append(link)
-            for proxy in proxies:
-                pkey = re.sub(r"\s+", "", proxy.lower())
-                if pkey not in seen_proxies:
-                    seen_proxies.add(pkey)
-                    all_proxies.append(proxy)
-        except Exception as exc:  # noqa: BLE001
-            entry["error"] = f"{type(exc).__name__}: {exc}"
+    for src, text, is_html, error in loaded:
+        entry = {"source": src, "ok": False, "configs": 0, "proxies": 0, "error": error}
+        if not error:
+            try:
+                if is_html:
+                    configs, proxies = extract_html(text, args.max_age_hours)
+                    if args.max_age_hours and not configs:
+                        configs, proxies = extract_html(text, 0)  # предохранитель от пустоты
+                else:
+                    configs, proxies = split_links(decode_subscription(text))
+                entry["ok"] = True
+                entry["configs"] = len(configs)
+                entry["proxies"] = len(proxies)
+                for link in configs:
+                    key = config_key(link)
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        all_configs.append(link)
+                for proxy in proxies:
+                    pkey = re.sub(r"\s+", "", proxy.lower())
+                    if pkey not in seen_proxies:
+                        seen_proxies.add(pkey)
+                        all_proxies.append(proxy)
+            except Exception as exc:  # noqa: BLE001
+                entry["error"] = f"{type(exc).__name__}: {exc}"
         report.append(entry)
         status = "OK  " if entry["ok"] else "FAIL"
         tail = f" ({entry['error']})" if entry["error"] else ""
