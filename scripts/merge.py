@@ -292,6 +292,8 @@ def main(argv=None) -> int:
     seen_keys: set = set()
     all_proxies: list[str] = []
     seen_proxies: set[str] = set()
+    tg_configs: list[str] = []
+    tg_keys: set = set()
     report: list[dict] = []
 
     for src, text, is_html, error in loaded:
@@ -317,6 +319,13 @@ def main(argv=None) -> int:
                     if pkey not in seen_proxies:
                         seen_proxies.add(pkey)
                         all_proxies.append(proxy)
+                if TG_SOURCE_RE.match(src):
+                    # Свежие конфиги из Telegram проверяются в первую очередь.
+                    for link in configs:
+                        key = config_key(link)
+                        if key not in tg_keys:
+                            tg_keys.add(key)
+                            tg_configs.append(link)
             except Exception as exc:  # noqa: BLE001
                 entry["error"] = f"{type(exc).__name__}: {exc}"
         report.append(entry)
@@ -344,6 +353,9 @@ def main(argv=None) -> int:
     (out / "tg-proxies.txt").write_text(
         "\n".join(all_proxies) + ("\n" if all_proxies else ""), encoding="utf-8"
     )
+    (out / "tg-fresh.txt").write_text(
+        "\n".join(tg_configs) + ("\n" if tg_configs else ""), encoding="utf-8"
+    )
 
     meta = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -352,6 +364,7 @@ def main(argv=None) -> int:
         "output": len(final),
         "alive": sum(alive) if args.check else None,
         "tg_proxies": len(all_proxies),
+        "tg_fresh": len(tg_configs),
         "fingerprint": hashlib.sha256(
             ("\n".join(final) + "\n##\n" + "\n".join(all_proxies)).encode("utf-8")
         ).hexdigest()[:16],

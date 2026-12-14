@@ -237,7 +237,24 @@ def run(args) -> int:
         l for l in links
         if l not in known and l not in dead and host_key(l) not in dead_hosts
     ]
-    if fresh:
+    # 2а. свежие конфиги из Telegram — они самые живые, их проверяем первыми
+    tg_candidates: list[str] = []
+    tg_path = cand / "tg-fresh.txt"
+    if tg_path.exists():
+        for line in tg_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and line not in known and line not in dead and host_key(line) not in dead_hosts:
+                tg_candidates.append(line)
+    tg_alive = set(tcp_filter(tg_candidates, args)) if tg_candidates else set()
+    tg_probe = [l for l in tg_candidates if l in tg_alive][: args.new_limit]
+    tg_dead = [l for l in tg_candidates if l not in tg_alive]
+    if tg_candidates:
+        log(f"свежих из Telegram: {len(tg_candidates)}, TCP живы {len(tg_alive)}, проверяю {len(tg_probe)}")
+
+    # 2б. добираем из общей очереди
+    batch = tg_probe
+    dead_mark: list[str] = []
+    if fresh and len(batch) < args.new_limit:
         offset = int(state.get("offset", 0)) % len(fresh)
         # Окно намеренно больше, чем успеваем проверить: три четверти адресов
         # отсеиваются дешёвым TCP-тестом, и окно из new-limit штук дало бы
@@ -246,21 +263,26 @@ def run(args) -> int:
         log(f"новых кандидатов: {len(fresh)}, окно {len(window)} (с позиции {offset})")
         reachable = tcp_filter(window, args)
         log(f"  TCP отвечает у {len(reachable)}/{len(window)}")
-        batch = reachable[: args.new_limit]
-        skipped = set(reachable[args.new_limit :])
-        found, done = probe_links(batch, str(xray), args, retries=max(1, args.retries - 1))
-        verified.update(found)
-        checked += done
-        for link in window:
-            if link in found or link in skipped:
-                continue
-            dead[link] = now_ts
-            key = host_key(link)
-            if key:
-                dead_hosts[key] = now_ts
+        need = args.new_limit - len(batch)
+        batch = batch + reachable[:need]
+        skipped = set(reachable[need:])
+        dead_mark = [l for l in window if l not in skipped]
         state["offset"] = (offset + len(window)) % len(fresh)
-        state["dead"] = dead
-        state["dead_hosts"] = dead_hosts
+    elif fresh:
+        log(f"новых кандидатов: {len(fresh)}, очередь пропущена — уже набрали из Telegram")
+
+    found, done = probe_links(batch, str(xray), args, retries=max(1, args.retries - 1))
+    verified.update(found)
+    checked += done
+    for link in dead_mark + tg_dead + tg_probe:
+        if link in found:
+            continue
+        dead[link] = now_ts
+        key = host_key(link)
+        if key:
+            dead_hosts[key] = now_ts
+    state["dead"] = dead
+    state["dead_hosts"] = dead_hosts
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     state["known"] = {link: {"lat": round(lat, 2), "at": now} for link, lat in verified.items()}
