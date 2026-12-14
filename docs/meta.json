@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T05:29:39+00:00",
+  "generated_at": "2026-12-14T05:36:31+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
@@ -151,21 +151,21 @@
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vmess.txt",
       "ok": true,
-      "configs": 4692,
+      "configs": 4957,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/trojan.txt",
       "ok": true,
-      "configs": 154,
+      "configs": 116,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/shadowsocks.txt",
       "ok": true,
-      "configs": 2011,
+      "configs": 2019,
       "proxies": 0,
       "error": null
     },
@@ -697,14 +697,14 @@
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/All/All_Configs_Sub.txt",
       "ok": true,
-      "configs": 8732,
+      "configs": 8756,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/All/Base64/All_Configs_base64_Sub.txt",
       "ok": true,
-      "configs": 8732,
+      "configs": 8756,
       "proxies": 0,
       "error": null
     },
@@ -795,28 +795,28 @@
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/vmess.txt",
       "ok": true,
-      "configs": 808,
+      "configs": 810,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/vmess_base64.txt",
       "ok": true,
-      "configs": 808,
+      "configs": 810,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/vless.txt",
       "ok": true,
-      "configs": 5522,
+      "configs": 5532,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/vless_base64.txt",
       "ok": true,
-      "configs": 5522,
+      "configs": 5532,
       "proxies": 0,
       "error": null
     },
@@ -837,21 +837,21 @@
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/ss.txt",
       "ok": true,
-      "configs": 2094,
+      "configs": 2106,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/ss_base64.txt",
       "ok": true,
-      "configs": 2094,
+      "configs": 2106,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/all_configs.txt",
       "ok": true,
-      "configs": 174,
+      "configs": 175,
       "proxies": 0,
       "error": null
     },
@@ -905,14 +905,14 @@
       "error": null
     }
   ],
-  "total": 70602,
-  "output": 5,
-  "alive": 5,
+  "total": 68883,
+  "output": 8,
+  "alive": 8,
   "tg_proxies": 793,
-  "fingerprint": "bc083a4bc4480a83",
+  "fingerprint": "2cf85fdb39ce222e",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-14T05:34:54+00:00",
-  "ru_checked": 356,
-  "ru_dead": 351,
-  "median_ms": 2920
+  "verified_at": "2026-12-14T06:04:48+00:00",
+  "ru_checked": 1205,
+  "ru_dead": 1197,
+  "median_ms": 3240
 }
