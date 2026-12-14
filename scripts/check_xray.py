@@ -257,8 +257,27 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
+def wait_ready(port: int, process: subprocess.Popen, limit: float) -> bool:
+    """Ждём, пока xray поднимет локальный порт (или умрёт на плохом конфиге)."""
+    end = time.time() + limit
+    while time.time() < end:
+        if process.poll() is not None:
+            return False
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                return True
+        except OSError:
+            time.sleep(0.05)
+    return False
+
+
 def probe(xray: str, outbound: dict, timeout: float) -> tuple[bool, float]:
-    """True, если через конфиг реально открылся тестовый URL. Второе — секунды."""
+    """True, если через конфиг реально открылся тестовый URL. Второе — секунды.
+
+    timeout — общий бюджет на один конфиг (запуск xray + все тестовые URL),
+    а не таймаут на каждый URL: иначе мёртвый конфиг съедает 4x таймаут.
+    """
+    budget = max(2.0, timeout)
     port = free_port()
     config = {
         "log": {"loglevel": "none"},
@@ -266,7 +285,7 @@ def probe(xray: str, outbound: dict, timeout: float) -> tuple[bool, float]:
             "listen": "127.0.0.1",
             "port": port,
             "protocol": "http",
-            "settings": {"timeout": int(timeout)},
+            "settings": {"timeout": int(budget)},
         }],
         "outbounds": [outbound],
     }
@@ -274,22 +293,27 @@ def probe(xray: str, outbound: dict, timeout: float) -> tuple[bool, float]:
         json.dump(config, handle)
         config_path = handle.name
 
+    started = time.time()
+    deadline = started + budget
     process = subprocess.Popen(
         [xray, "run", "-c", config_path],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    started = time.time()
     try:
-        time.sleep(0.8)
+        if not wait_ready(port, process, min(2.5, budget * 0.5)):
+            return False, 0.0
         proxy = f"http://127.0.0.1:{port}"
         opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({"http": proxy, "https": proxy})
         )
         for url in TEST_URLS:
+            left = deadline - time.time()
+            if left < 0.7:
+                break
             try:
                 request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with opener.open(request, timeout=timeout) as response:
+                with opener.open(request, timeout=min(left, 4.0)) as response:
                     if 200 <= response.status < 400:
                         return True, round(time.time() - started, 2)
             except Exception:
