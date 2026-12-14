@@ -87,13 +87,8 @@ def save_state(path: Path, state: dict) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def probe_all(links: list[str], xray: str, args, retries: int | None = None,
-              timeout: float | None = None) -> tuple[dict[str, float], int]:
-    """TCP-отсев, потом реальное подключение. Возвращает ({ссылка: задержка}, сколько проверено)."""
-    if not links:
-        return {}, 0
-    tries = args.retries if retries is None else retries
-    wait = args.timeout if timeout is None else timeout
+def tcp_filter(links: list[str], args) -> list[str]:
+    """Быстрый отсев: оставляем только те, у кого вообще открыт TCP-порт."""
     tcp_targets = [l for l in links if l.split("://", 1)[0].lower() not in UDP_ONLY]
 
     def reachable_flag(link: str) -> bool:
@@ -104,16 +99,21 @@ def probe_all(links: list[str], xray: str, args, retries: int | None = None,
 
     with ThreadPoolExecutor(max_workers=max(1, args.jobs_tcp)) as pool:
         flags = list(pool.map(reachable_flag, tcp_targets))
-    reachable = [l for l, ok in zip(tcp_targets, flags) if ok]
-    log(f"  TCP отвечает у {len(reachable)}/{len(tcp_targets)}")
+    return [l for l, ok in zip(tcp_targets, flags) if ok]
 
+
+def probe_links(links: list[str], xray: str, args, retries: int | None = None,
+                timeout: float | None = None) -> tuple[dict[str, float], int]:
+    """Реальное подключение через xray. Возвращает ({ссылка: задержка}, сколько проверено)."""
+    if not links:
+        return {}, 0
+    tries = args.retries if retries is None else retries
+    wait = args.timeout if timeout is None else timeout
     found: dict[str, float] = {}
-    if not reachable:
-        return found, 0
     checked = 0
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = {}
-        for link in reachable:
+        for link in links:
             outbound = check_xray.parse_link(link)
             if outbound is None:
                 continue
@@ -128,6 +128,16 @@ def probe_all(links: list[str], xray: str, args, retries: int | None = None,
                 found[link] = latency
     log(f"  подключение работает у {len(found)}")
     return found, checked
+
+
+def probe_all(links: list[str], xray: str, args, retries: int | None = None,
+              timeout: float | None = None) -> tuple[dict[str, float], int]:
+    """TCP-отсев, потом реальное подключение."""
+    if not links:
+        return {}, 0
+    reachable = tcp_filter(links, args)
+    log(f"  TCP отвечает у {len(reachable)}/{len(links)}")
+    return probe_links(reachable, xray, args, retries=retries, timeout=timeout)
 
 
 def find_gh() -> str | None:
@@ -228,18 +238,26 @@ def run(args) -> int:
     ]
     if fresh:
         offset = int(state.get("offset", 0)) % len(fresh)
-        batch = fresh[offset : offset + max(0, args.new_limit)]
-        log(f"новых кандидатов: {len(fresh)}, беру {len(batch)} (с позиции {offset})")
-        found, done = probe_all(batch, str(xray), args, retries=max(1, args.retries - 1))
+        # Окно намеренно больше, чем успеваем проверить: три четверти адресов
+        # отсеиваются дешёвым TCP-тестом, и окно из new-limit штук дало бы
+        # втрое меньше реальных проверок.
+        window = fresh[offset : offset + max(args.new_limit, args.window)]
+        log(f"новых кандидатов: {len(fresh)}, окно {len(window)} (с позиции {offset})")
+        reachable = tcp_filter(window, args)
+        log(f"  TCP отвечает у {len(reachable)}/{len(window)}")
+        batch = reachable[: args.new_limit]
+        skipped = set(reachable[args.new_limit :])
+        found, done = probe_links(batch, str(xray), args, retries=max(1, args.retries - 1))
         verified.update(found)
         checked += done
-        for link in batch:
-            if link not in found:
-                dead[link] = now_ts
-                key = host_key(link)
-                if key:
-                    dead_hosts[key] = now_ts
-        state["offset"] = (offset + len(batch)) % len(fresh)
+        for link in window:
+            if link in found or link in skipped:
+                continue
+            dead[link] = now_ts
+            key = host_key(link)
+            if key:
+                dead_hosts[key] = now_ts
+        state["offset"] = (offset + len(window)) % len(fresh)
         state["dead"] = dead
         state["dead_hosts"] = dead_hosts
 
@@ -299,11 +317,12 @@ def main() -> int:
     ap.add_argument("--out", default="docs")
     ap.add_argument("--bin", default="bin")
     ap.add_argument("--jobs-tcp", type=int, default=60)
-    ap.add_argument("--jobs", type=int, default=16)
+    ap.add_argument("--jobs", type=int, default=24)
     ap.add_argument("--timeout", type=float, default=6)
     ap.add_argument("--tcp-timeout", type=float, default=3.0)
     ap.add_argument("--retries", type=int, default=2)
-    ap.add_argument("--new-limit", type=int, default=1000, help="сколько новых кандидатов брать за прогон")
+    ap.add_argument("--new-limit", type=int, default=1200, help="сколько новых кандидатов реально проверять за прогон")
+    ap.add_argument("--window", type=int, default=8000, help="сколько кандидатов брать в окно под TCP-отсев")
     ap.add_argument("--dead-hours", type=float, default=12, help="сколько часов не перепроверять мёртвые")
     ap.add_argument("--lock-minutes", type=int, default=18, help="не запускаться, если прошлый прогон ещё идёт")
     ap.add_argument("--no-push", action="store_true")

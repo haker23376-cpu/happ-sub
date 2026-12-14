@@ -1,10 +1,11 @@
 @echo off
-rem Один прогон проверки из России. Запускается планировщиком каждую минуту:
-rem если прошлый прогон ещё идёт, новый просто завершается (см. state\verify.lock).
+rem One verification pass from Russia. Scheduled every minute.
+rem If the previous pass is still running, this one exits (see state\verify.lock).
+rem Do not put non-ASCII text here: cmd.exe reads this file in the OEM codepage.
 setlocal
 set PYTHONIOENCODING=utf-8
 cd /d "%~dp0.."
 if not exist "%LOCALAPPDATA%\happ-sub" mkdir "%LOCALAPPDATA%\happ-sub"
 set LOG=%LOCALAPPDATA%\happ-sub\verify.log
 for %%F in ("%LOG%") do if %%~zF GTR 10485760 del "%LOG%"
-python scripts\verify_local.py --new-limit 1500 --jobs 20 --retries 2 >> "%LOG%" 2>&1
+python scripts\verify_local.py --new-limit 1200 --window 8000 --jobs 24 --retries 2 >> "%LOG%" 2>&1
