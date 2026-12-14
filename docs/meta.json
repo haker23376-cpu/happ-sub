@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T05:36:31+00:00",
+  "generated_at": "2026-12-14T06:01:53+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
@@ -39,7 +39,7 @@
     {
       "source": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
       "ok": true,
-      "configs": 5609,
+      "configs": 5625,
       "proxies": 0,
       "error": null
     },
@@ -102,7 +102,7 @@
     {
       "source": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
       "ok": true,
-      "configs": 31,
+      "configs": 33,
       "proxies": 0,
       "error": null
     },
@@ -137,35 +137,35 @@
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt",
       "ok": true,
-      "configs": 9156,
-      "proxies": 693,
+      "configs": 9300,
+      "proxies": 483,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
       "ok": true,
-      "configs": 1189,
+      "configs": 1256,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vmess.txt",
       "ok": true,
-      "configs": 4957,
+      "configs": 5208,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/trojan.txt",
       "ok": true,
-      "configs": 116,
+      "configs": 136,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/shadowsocks.txt",
       "ok": true,
-      "configs": 2019,
+      "configs": 1966,
       "proxies": 0,
       "error": null
     },
@@ -564,14 +564,14 @@
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/clean_all.txt",
       "ok": true,
-      "configs": 121,
+      "configs": 136,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/clean_all_base64.txt",
       "ok": true,
-      "configs": 121,
+      "configs": 136,
       "proxies": 0,
       "error": null
     },
@@ -592,28 +592,28 @@
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_all.txt",
       "ok": true,
-      "configs": 75,
+      "configs": 94,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/eu_all_base64.txt",
       "ok": true,
-      "configs": 75,
+      "configs": 94,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/vless.txt",
       "ok": true,
-      "configs": 6,
+      "configs": 14,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/vmess.txt",
       "ok": true,
-      "configs": 31,
+      "configs": 39,
       "proxies": 0,
       "error": null
     },
@@ -627,42 +627,42 @@
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_protocol/ss.txt",
       "ok": true,
-      "configs": 82,
+      "configs": 81,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/DE_base64.txt",
       "ok": true,
-      "configs": 12,
+      "configs": 16,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/FR_base64.txt",
       "ok": true,
-      "configs": 16,
+      "configs": 24,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/GB_base64.txt",
       "ok": true,
-      "configs": 7,
+      "configs": 6,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/NL_base64.txt",
       "ok": true,
-      "configs": 35,
+      "configs": 44,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/cannykorea102030-wq/best-v2ray-sub/main/sub/by_country/US_base64.txt",
       "ok": true,
-      "configs": 46,
+      "configs": 36,
       "proxies": 0,
       "error": null
     },
@@ -905,14 +905,15 @@
       "error": null
     }
   ],
-  "total": 68883,
-  "output": 8,
-  "alive": 8,
-  "tg_proxies": 793,
-  "fingerprint": "2cf85fdb39ce222e",
+  "total": 68794,
+  "output": 7,
+  "alive": 7,
+  "tg_proxies": 584,
+  "tg_fresh": 269,
+  "fingerprint": "64a0491b7327de84",
   "vantage": "RU-PC",
-  "verified_at": "2026-12-14T06:04:48+00:00",
-  "ru_checked": 1205,
-  "ru_dead": 1197,
-  "median_ms": 3240
+  "verified_at": "2026-12-14T06:10:02+00:00",
+  "ru_checked": 1203,
+  "ru_dead": 1196,
+  "median_ms": 2720
 }
