@@ -2,8 +2,8 @@ name: Update subscription
 
 on:
   schedule:
-    # каждый час
-    - cron: "0 * * * *"
+    # каждые 30 минут (один прогон занимает до ~28 минут)
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       force_notify:
