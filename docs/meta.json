@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T06:01:53+00:00",
+  "generated_at": "2026-12-14T06:22:07+00:00",
   "sources": [
     {
       "source": "tg:vekblove0",
@@ -25,7 +25,7 @@
     {
       "source": "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
       "ok": true,
-      "configs": 140,
+      "configs": 123,
       "proxies": 0,
       "error": null
     },
@@ -67,42 +67,42 @@
     {
       "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.txt",
       "ok": true,
-      "configs": 440,
+      "configs": 387,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.base64.txt",
       "ok": true,
-      "configs": 440,
+      "configs": 387,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/verified.txt",
       "ok": true,
-      "configs": 440,
+      "configs": 387,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://leechuihui.github.io/FreeHarbor/sub/verified.txt",
       "ok": true,
-      "configs": 440,
+      "configs": 387,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://leechuihui.github.io/FreeHarbor/sub/all.txt",
       "ok": true,
-      "configs": 440,
+      "configs": 387,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
       "ok": true,
-      "configs": 33,
+      "configs": 35,
       "proxies": 0,
       "error": null
     },
@@ -137,35 +137,35 @@
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt",
       "ok": true,
-      "configs": 9300,
-      "proxies": 483,
+      "configs": 9379,
+      "proxies": 443,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
       "ok": true,
-      "configs": 1256,
+      "configs": 1239,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vmess.txt",
       "ok": true,
-      "configs": 5208,
+      "configs": 5102,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/trojan.txt",
       "ok": true,
-      "configs": 136,
+      "configs": 185,
       "proxies": 0,
       "error": null
     },
     {
       "source": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/shadowsocks.txt",
       "ok": true,
-      "configs": 1966,
+      "configs": 2024,
       "proxies": 0,
       "error": null
     },
@@ -851,7 +851,7 @@
     {
       "source": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/all_configs.txt",
       "ok": true,
-      "configs": 175,
+      "configs": 174,
       "proxies": 0,
       "error": null
     },
@@ -905,15 +905,14 @@
       "error": null
     }
   ],
-  "total": 68794,
-  "output": 7,
-  "alive": 7,
-  "tg_proxies": 584,
+  "total": 68857,
+  "output": 280,
+  "alive": 280,
+  "tg_proxies": 541,
   "tg_fresh": 269,
-  "fingerprint": "914508b65342c117",
-  "vantage": "RU-PC",
-  "verified_at": "2026-12-14T06:15:02+00:00",
-  "ru_checked": 1195,
-  "ru_dead": 1188,
-  "median_ms": 2150
+  "fingerprint": "c24f27a8b3fb8b83",
+  "vantage": "GH-RUNNER",
+  "verified_at": "2026-12-14T06:35:56+00:00",
+  "checked": 14898,
+  "median_ms": 960
 }
