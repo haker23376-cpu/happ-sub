@@ -8,4 +8,4 @@ cd /d "%~dp0.."
 if not exist "%LOCALAPPDATA%\happ-sub" mkdir "%LOCALAPPDATA%\happ-sub"
 set LOG=%LOCALAPPDATA%\happ-sub\verify.log
 for %%F in ("%LOG%") do if %%~zF GTR 10485760 del "%LOG%"
-python scripts\verify_local.py --new-limit 1200 --window 8000 --jobs 24 --retries 2 >> "%LOG%" 2>&1
+python scripts\verify_local.py --new-limit 1200 --window 5000 --jobs 36 --retries 2 >> "%LOG%" 2>&1

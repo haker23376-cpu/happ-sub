@@ -231,7 +231,8 @@ def run(args) -> int:
     dead: dict = state.get("dead", {})
     dead = {link: ts for link, ts in dead.items() if link in link_set and now_ts - float(ts) < horizon}
     dead_hosts: dict = state.get("dead_hosts", {})
-    dead_hosts = {key: ts for key, ts in dead_hosts.items() if now_ts - float(ts) < horizon}
+    host_horizon = args.dead_host_hours * 3600
+    dead_hosts = {key: ts for key, ts in dead_hosts.items() if now_ts - float(ts) < host_horizon}
     fresh = [
         l for l in links
         if l not in known and l not in dead and host_key(l) not in dead_hosts
@@ -316,14 +317,15 @@ def main() -> int:
     ap.add_argument("--candidates", default="auto", help="auto = артефакт Actions, либо папка")
     ap.add_argument("--out", default="docs")
     ap.add_argument("--bin", default="bin")
-    ap.add_argument("--jobs-tcp", type=int, default=60)
-    ap.add_argument("--jobs", type=int, default=24)
-    ap.add_argument("--timeout", type=float, default=6)
-    ap.add_argument("--tcp-timeout", type=float, default=3.0)
+    ap.add_argument("--jobs-tcp", type=int, default=200)
+    ap.add_argument("--jobs", type=int, default=36)
+    ap.add_argument("--timeout", type=float, default=5)
+    ap.add_argument("--tcp-timeout", type=float, default=2.0)
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--new-limit", type=int, default=1200, help="сколько новых кандидатов реально проверять за прогон")
-    ap.add_argument("--window", type=int, default=8000, help="сколько кандидатов брать в окно под TCP-отсев")
-    ap.add_argument("--dead-hours", type=float, default=12, help="сколько часов не перепроверять мёртвые")
+    ap.add_argument("--window", type=int, default=5000, help="сколько кандидатов брать в окно под TCP-отсев")
+    ap.add_argument("--dead-hours", type=float, default=12, help="сколько часов не перепроверять мёртвую ссылку")
+    ap.add_argument("--dead-host-hours", type=float, default=2, help="сколько часов не трогать мёртвый хост")
     ap.add_argument("--lock-minutes", type=int, default=18, help="не запускаться, если прошлый прогон ещё идёт")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--no-pull", action="store_true")
